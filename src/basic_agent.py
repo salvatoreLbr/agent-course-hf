@@ -43,10 +43,11 @@ class BasicAgent:
             #     temperature=0.5,
             # )
             model = LiteLLMModel(
-                model_id="ollama/phi3:mini",  # Prefisso ollama/ seguito dal nome del tag scaricato
-                api_base="http://localhost:11434",  # L'indirizzo standard in cui gira Ollama
-                max_tokens=2096,
-                temperature=0.5,
+                model_id="lm_studio/qwen3.6-27b",     # prefisso lm_studio/ + id del modello
+                api_base="http://localhost:1234/v1",
+                api_key="lm-studio",                  # valore qualsiasi, LM Studio non lo verifica
+                max_tokens=16384,
+                temperature=0.6,
             )
         self.agent = CodeAgent(
             model=model,

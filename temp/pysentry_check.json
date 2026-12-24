@@ -1,0 +1,13 @@
+{
+  "scan_time": "2026-12-09T13:15:30.121512Z",
+  "total_packages": 110,
+  "vulnerable_packages": 0,
+  "total_vulnerabilities": 0,
+  "vulnerabilities": [],
+  "fix_suggestions": [],
+  "warnings": [],
+  "maintenance_issues": [],
+  "partial": false,
+  "failed_sources": [],
+  "failing": null
+}
