@@ -3,6 +3,7 @@ import gradio as gr
 import requests
 import pandas as pd
 
+from src.answer_cache import load_answers, save_answers
 from src.basic_agent import BasicAgent
 
 # (Keep Constants as is)
@@ -10,10 +11,11 @@ from src.basic_agent import BasicAgent
 DEFAULT_API_URL = "https://agents-course-unit4-scoring.hf.space"
 
 
-def run_and_submit_all(profile: gr.OAuthProfile | None):
+def run_and_submit_all(reuse_cache: bool, profile: gr.OAuthProfile | None):
     """
     Fetches all questions, runs the BasicAgent on them, submits all answers,
-    and displays the results.
+    and displays the results. With reuse_cache, questions already answered in a
+    previous run are not sent to the agent again.
     """
     # --- Determine HF Space Runtime URL and Repo URL ---
     space_id = os.getenv("SPACE_ID")  # Get the SPACE_ID for sending link to the code
@@ -63,6 +65,7 @@ def run_and_submit_all(profile: gr.OAuthProfile | None):
     # 3. Run your Agent
     results_log = []
     answers_payload = []
+    cached_answers = load_answers() if reuse_cache else {}
     print(f"Running agent on {len(questions_data)} questions...")
     for item in questions_data:
         task_id = item.get("task_id")
@@ -71,7 +74,16 @@ def run_and_submit_all(profile: gr.OAuthProfile | None):
             print(f"Skipping item with missing task_id or question: {item}")
             continue
         try:
-            submitted_answer = agent(question_text)
+            if task_id in cached_answers:
+                submitted_answer = cached_answers[task_id]
+                print(f"Using cached answer for task {task_id}")
+            else:
+                submitted_answer = agent(question_text)
+                cached_answers[task_id] = submitted_answer
+                try:
+                    save_answers(cached_answers)
+                except OSError as e:
+                    print(f"Could not save the answer cache: {e}")
             answers_payload.append(
                 {"task_id": task_id, "submitted_answer": submitted_answer}
             )
@@ -169,6 +181,9 @@ with gr.Blocks() as demo:
 
     gr.LoginButton()
 
+    reuse_cache = gr.Checkbox(
+        label="Reuse cached answers (untick after changing the agent)", value=True
+    )
     run_button = gr.Button("Run Evaluation & Submit All Answers")
 
     status_output = gr.Textbox(
@@ -177,7 +192,11 @@ with gr.Blocks() as demo:
     # Removed max_rows=10 from DataFrame constructor
     results_table = gr.DataFrame(label="Questions and Agent Answers", wrap=True)
 
-    run_button.click(fn=run_and_submit_all, outputs=[status_output, results_table])
+    run_button.click(
+        fn=run_and_submit_all,
+        inputs=[reuse_cache],
+        outputs=[status_output, results_table],
+    )
 
 if __name__ == "__main__":
     print("\n" + "-" * 30 + " App Starting " + "-" * 30)

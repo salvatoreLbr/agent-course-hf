@@ -12,7 +12,7 @@ dependencies = [
     "google-genai==2.12.1",
     "gradio[oauth]==6.32.0",
     "h2==4.4.1",
-    "litellm==1.100.4",
+    "litellm==1.101.3",
     "markdownify==1.2.3",
     "opencv-python==5.0.0.93",
     "requests==2.34.2",

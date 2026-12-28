@@ -1,1 +1,657 @@
-{"dependencies": [{"name": "aiohappyeyeballs", "version": "2.7.1", "vulns": []}, {"name": "aiohttp", "version": "3.14.4", "vulns": []}, {"name": "aiosignal", "version": "1.4.0", "vulns": []}, {"name": "annotated-doc", "version": "0.0.5", "vulns": []}, {"name": "annotated-types", "version": "0.8.0", "vulns": []}, {"name": "anyio", "version": "4.15.1", "vulns": []}, {"name": "attrs", "version": "26.1.0", "vulns": []}, {"name": "audioop-lts", "version": "0.2.2", "vulns": []}, {"name": "authlib", "version": "1.9.1", "vulns": []}, {"name": "beautifulsoup4", "version": "4.15.0", "vulns": []}, {"name": "bgutil-ytdlp-pot-provider", "version": "2.0.2", "vulns": []}, {"name": "boto3", "version": "1.44.21", "vulns": []}, {"name": "botocore", "version": "1.44.21", "vulns": []}, {"name": "brotli", "version": "1.2.1", "vulns": []}, {"name": "certifi", "version": "2026.10.23", "vulns": []}, {"name": "cffi", "version": "2.1.1", "vulns": []}, {"name": "charset-normalizer", "version": "3.5.2", "vulns": []}, {"name": "click", "version": "8.5.0", "vulns": []}, {"name": "cryptography", "version": "50.0.0", "vulns": []}, {"name": "ddgs", "version": "9.16.1", "vulns": []}, {"name": "distro", "version": "1.9.0", "vulns": []}, {"name": "fastapi", "version": "0.162.0", "vulns": []}, {"name": "fastuuid", "version": "0.14.0", "vulns": []}, {"name": "filelock", "version": "4.3.0", "vulns": []}, {"name": "frozenlist", "version": "1.8.0", "vulns": []}, {"name": "fsspec", "version": "2026.9.0", "vulns": []}, {"name": "google-auth", "version": "2.55.2", "vulns": []}, {"name": "google-genai", "version": "2.12.1", "vulns": []}, {"name": "gradio", "version": "6.32.0", "vulns": []}, {"name": "gradio-client", "version": "2.7.2", "vulns": []}, {"name": "groovy", "version": "0.1.2", "vulns": []}, {"name": "h11", "version": "0.16.0", "vulns": []}, {"name": "h2", "version": "4.4.1", "vulns": []}, {"name": "hf-gradio", "version": "0.4.1", "vulns": []}, {"name": "hf-xet", "version": "1.7.0", "vulns": []}, {"name": "hpack", "version": "4.2.0", "vulns": []}, {"name": "httpcore", "version": "1.0.9", "vulns": []}, {"name": "httpx", "version": "0.28.1", "vulns": []}, {"name": "huggingface-hub", "version": "1.33.0", "vulns": []}, {"name": "hyperframe", "version": "6.1.0", "vulns": []}, {"name": "idna", "version": "3.20", "vulns": []}, {"name": "importlib-metadata", "version": "8.9.0", "vulns": []}, {"name": "itsdangerous", "version": "2.2.0", "vulns": []}, {"name": "jinja2", "version": "3.1.6", "vulns": []}, {"name": "jiter", "version": "0.18.0", "vulns": []}, {"name": "jmespath", "version": "1.1.0", "vulns": []}, {"name": "joserfc", "version": "1.7.7", "vulns": []}, {"name": "jsonschema", "version": "4.26.0", "vulns": []}, {"name": "jsonschema-specifications", "version": "2025.9.1", "vulns": []}, {"name": "litellm", "version": "1.100.4", "vulns": []}, {"name": "lxml", "version": "6.1.3", "vulns": []}, {"name": "markdown-it-py", "version": "4.2.0", "vulns": []}, {"name": "markdownify", "version": "1.2.3", "vulns": []}, {"name": "markupsafe", "version": "3.0.4", "vulns": []}, {"name": "mdurl", "version": "0.1.2", "vulns": []}, {"name": "multidict", "version": "6.9.1", "vulns": []}, {"name": "mutagen", "version": "1.48.1", "vulns": []}, {"name": "numpy", "version": "2.5.4", "vulns": []}, {"name": "openai", "version": "2.54.0", "vulns": []}, {"name": "opencv-python", "version": "5.0.0.93", "vulns": []}, {"name": "opentelemetry-api", "version": "1.45.2", "vulns": []}, {"name": "orjson", "version": "3.13.0", "vulns": []}, {"name": "packaging", "version": "26.3", "vulns": []}, {"name": "pandas", "version": "3.1.0", "vulns": []}, {"name": "pillow", "version": "13.0.0", "vulns": []}, {"name": "primp", "version": "2.0.1", "vulns": []}, {"name": "propcache", "version": "0.5.4", "vulns": []}, {"name": "pyasn1", "version": "0.6.5", "vulns": []}, {"name": "pyasn1-modules", "version": "0.4.2", "vulns": []}, {"name": "pycparser", "version": "3.12", "vulns": []}, {"name": "pycryptodomex", "version": "3.24.1", "vulns": []}, {"name": "pydantic", "version": "2.14.1", "vulns": []}, {"name": "pydantic-core", "version": "2.50.1", "vulns": []}, {"name": "pydantic-settings", "version": "2.16.4", "vulns": []}, {"name": "pydub", "version": "0.25.1", "vulns": []}, {"name": "pygments", "version": "2.21.0", "vulns": []}, {"name": "python-dateutil", "version": "2.9.0.post0", "vulns": []}, {"name": "python-dotenv", "version": "1.2.4", "vulns": []}, {"name": "python-multipart", "version": "0.0.32", "vulns": []}, {"name": "pytz", "version": "2026.5", "vulns": []}, {"name": "pyyaml", "version": "6.0.3", "vulns": []}, {"name": "referencing", "version": "0.37.0", "vulns": []}, {"name": "regex", "version": "2026.9.29", "vulns": []}, {"name": "requests", "version": "2.34.2", "vulns": []}, {"name": "rich", "version": "15.0.0", "vulns": []}, {"name": "rpds-py", "version": "2026.9.1", "vulns": []}, {"name": "s3transfer", "version": "0.19.3", "vulns": []}, {"name": "safehttpx", "version": "0.1.7", "vulns": []}, {"name": "semantic-version", "version": "2.10.0", "vulns": []}, {"name": "shellingham", "version": "1.5.4", "vulns": []}, {"name": "six", "version": "1.17.0", "vulns": []}, {"name": "smolagents", "version": "1.26.0", "vulns": []}, {"name": "sniffio", "version": "1.3.1", "vulns": []}, {"name": "soupsieve", "version": "4.0", "vulns": []}, {"name": "starlette", "version": "1.10.0", "vulns": []}, {"name": "tenacity", "version": "9.1.4", "vulns": []}, {"name": "tiktoken", "version": "0.14.0", "vulns": []}, {"name": "tokenizers", "version": "0.23.3", "vulns": []}, {"name": "tomlkit", "version": "0.14.0", "vulns": []}, {"name": "tqdm", "version": "4.70.1", "vulns": []}, {"name": "typer", "version": "0.27.3", "vulns": []}, {"name": "typing-extensions", "version": "4.16.0", "vulns": []}, {"name": "typing-inspection", "version": "0.4.4", "vulns": []}, {"name": "urllib3", "version": "2.8.0", "vulns": []}, {"name": "uvicorn", "version": "0.54.0", "vulns": []}, {"name": "websockets", "version": "16.1.1", "vulns": []}, {"name": "yarl", "version": "1.25.1", "vulns": []}, {"name": "yt-dlp", "version": "2026.7.4", "vulns": []}, {"name": "yt-dlp-ejs", "version": "0.8.0", "vulns": []}, {"name": "zipp", "version": "4.1.2", "vulns": []}], "fixes": []}
+{
+    "dependencies": [
+        {
+            "name": "aiohappyeyeballs",
+            "version": "2.7.1",
+            "vulns": []
+        },
+        {
+            "name": "aiohttp",
+            "version": "3.14.4",
+            "vulns": []
+        },
+        {
+            "name": "aiosignal",
+            "version": "1.4.0",
+            "vulns": []
+        },
+        {
+            "name": "annotated-doc",
+            "version": "0.0.7",
+            "vulns": []
+        },
+        {
+            "name": "annotated-types",
+            "version": "0.9.0",
+            "vulns": []
+        },
+        {
+            "name": "anyio",
+            "version": "4.16.0",
+            "vulns": []
+        },
+        {
+            "name": "attrs",
+            "version": "26.1.0",
+            "vulns": []
+        },
+        {
+            "name": "audioop-lts",
+            "version": "0.2.2",
+            "vulns": []
+        },
+        {
+            "name": "authlib",
+            "version": "1.10.0",
+            "vulns": []
+        },
+        {
+            "name": "beautifulsoup4",
+            "version": "4.15.0",
+            "vulns": []
+        },
+        {
+            "name": "bgutil-ytdlp-pot-provider",
+            "version": "2.0.2",
+            "vulns": []
+        },
+        {
+            "name": "boto3",
+            "version": "1.45.8",
+            "vulns": []
+        },
+        {
+            "name": "botocore",
+            "version": "1.45.8",
+            "vulns": []
+        },
+        {
+            "name": "brotli",
+            "version": "1.2.1",
+            "vulns": []
+        },
+        {
+            "name": "certifi",
+            "version": "2026.11.20",
+            "vulns": []
+        },
+        {
+            "name": "cffi",
+            "version": "2.1.1",
+            "vulns": []
+        },
+        {
+            "name": "charset-normalizer",
+            "version": "3.5.3",
+            "vulns": []
+        },
+        {
+            "name": "click",
+            "version": "8.5.1",
+            "vulns": []
+        },
+        {
+            "name": "cryptography",
+            "version": "50.0.0",
+            "vulns": []
+        },
+        {
+            "name": "ddgs",
+            "version": "9.16.1",
+            "vulns": []
+        },
+        {
+            "name": "distro",
+            "version": "1.9.0",
+            "vulns": []
+        },
+        {
+            "name": "fastapi",
+            "version": "0.169.1",
+            "vulns": []
+        },
+        {
+            "name": "fastuuid",
+            "version": "0.14.0",
+            "vulns": []
+        },
+        {
+            "name": "filelock",
+            "version": "4.3.0",
+            "vulns": []
+        },
+        {
+            "name": "frozenlist",
+            "version": "1.8.0",
+            "vulns": []
+        },
+        {
+            "name": "fsspec",
+            "version": "2026.9.0",
+            "vulns": []
+        },
+        {
+            "name": "google-auth",
+            "version": "2.55.2",
+            "vulns": []
+        },
+        {
+            "name": "google-genai",
+            "version": "2.12.1",
+            "vulns": []
+        },
+        {
+            "name": "gradio",
+            "version": "6.32.0",
+            "vulns": []
+        },
+        {
+            "name": "gradio-client",
+            "version": "2.7.2",
+            "vulns": []
+        },
+        {
+            "name": "groovy",
+            "version": "0.1.2",
+            "vulns": []
+        },
+        {
+            "name": "h11",
+            "version": "0.16.0",
+            "vulns": []
+        },
+        {
+            "name": "h2",
+            "version": "4.4.1",
+            "vulns": []
+        },
+        {
+            "name": "hf-gradio",
+            "version": "0.4.1",
+            "vulns": []
+        },
+        {
+            "name": "hf-xet",
+            "version": "1.8.2",
+            "vulns": []
+        },
+        {
+            "name": "hpack",
+            "version": "4.2.0",
+            "vulns": []
+        },
+        {
+            "name": "httpcore",
+            "version": "1.0.9",
+            "vulns": []
+        },
+        {
+            "name": "httpcore2",
+            "version": "2.18.3",
+            "vulns": []
+        },
+        {
+            "name": "httpx",
+            "version": "0.29.0",
+            "vulns": []
+        },
+        {
+            "name": "httpx2",
+            "version": "2.18.3",
+            "vulns": []
+        },
+        {
+            "name": "huggingface-hub",
+            "version": "2.8.0",
+            "vulns": []
+        },
+        {
+            "name": "hyperframe",
+            "version": "6.2.1",
+            "vulns": []
+        },
+        {
+            "name": "idna",
+            "version": "3.22",
+            "vulns": []
+        },
+        {
+            "name": "importlib-metadata",
+            "version": "8.9.0",
+            "vulns": []
+        },
+        {
+            "name": "itsdangerous",
+            "version": "2.2.0",
+            "vulns": []
+        },
+        {
+            "name": "jinja2",
+            "version": "3.1.6",
+            "vulns": []
+        },
+        {
+            "name": "jiter",
+            "version": "0.21.0",
+            "vulns": []
+        },
+        {
+            "name": "jmespath",
+            "version": "1.1.0",
+            "vulns": []
+        },
+        {
+            "name": "joserfc",
+            "version": "1.8.0",
+            "vulns": []
+        },
+        {
+            "name": "jsonschema",
+            "version": "4.26.0",
+            "vulns": []
+        },
+        {
+            "name": "jsonschema-specifications",
+            "version": "2025.9.1",
+            "vulns": []
+        },
+        {
+            "name": "litellm",
+            "version": "1.101.3",
+            "vulns": []
+        },
+        {
+            "name": "lxml",
+            "version": "6.2.1",
+            "vulns": []
+        },
+        {
+            "name": "markdown-it-py",
+            "version": "4.4.0",
+            "vulns": []
+        },
+        {
+            "name": "markdownify",
+            "version": "1.2.3",
+            "vulns": []
+        },
+        {
+            "name": "markupsafe",
+            "version": "3.0.4",
+            "vulns": []
+        },
+        {
+            "name": "mdurl",
+            "version": "0.1.2",
+            "vulns": []
+        },
+        {
+            "name": "multidict",
+            "version": "6.9.1",
+            "vulns": []
+        },
+        {
+            "name": "mutagen",
+            "version": "1.48.1",
+            "vulns": []
+        },
+        {
+            "name": "numpy",
+            "version": "2.5.5",
+            "vulns": []
+        },
+        {
+            "name": "openai",
+            "version": "2.54.0",
+            "vulns": []
+        },
+        {
+            "name": "opencv-python",
+            "version": "5.0.0.93",
+            "vulns": []
+        },
+        {
+            "name": "opentelemetry-api",
+            "version": "1.45.2",
+            "vulns": []
+        },
+        {
+            "name": "orjson",
+            "version": "3.13.0",
+            "vulns": [
+                {
+                    "id": "PYSEC-2026-4404",
+                    "fix_versions": [],
+                    "aliases": [
+                        "CVE-2026-111186",
+                        "GHSA-gxwc-9pfr-x84p"
+                    ],
+                    "description": "When `orjson.dumps()` serializes a list or tuple in its default compact format, strings can consume the space reserved for subsequent numbers. In release builds, the serializer writes those numbers without checking how much space remains in the output buffer.  An attacker who controls the contents of the list or tuple can trigger a heap buffer overflow that crashes the process or exposes data from an earlier request in the returned JSON. Depending on the heap layout, subsequent use of a corrupted object can allow arbitrary code execution. "
+                },
+                {
+                    "id": "PYSEC-2026-4405",
+                    "fix_versions": [],
+                    "aliases": [
+                        "GHSA-xx49-6mph-j9xm",
+                        "CVE-2026-111189"
+                    ],
+                    "description": "`orjson.loads()` reads the buffer address and length of a C-contiguous `memoryview` without checking whether the view has been released. If an application passes a released view after its backing storage has been freed, the decoder reads from freed memory. This can crash the process or expose data from another request if the allocator has reused the memory for that request. "
+                },
+                {
+                    "id": "PYSEC-2026-4403",
+                    "fix_versions": [],
+                    "aliases": [
+                        "CVE-2026-111182",
+                        "GHSA-8w9h-qcf8-jg86"
+                    ],
+                    "description": "`orjson.loads()` caches JSON object keys by a 64-bit hash. When two keys have the same hash, the decoder reuses the cached key without comparing the strings.  An attacker can supply a colliding key to make the decoder assign a value to the wrong field in the same document or in a later request handled by the same process. This can hide or overwrite a field used for authorization and bypass access controls, even if the application verifies a signature over the original JSON bytes. "
+                },
+                {
+                    "id": "PYSEC-2026-4406",
+                    "fix_versions": [],
+                    "aliases": [
+                        "CVE-2026-120506",
+                        "GHSA-x24x-6cph-g679"
+                    ],
+                    "description": "When `orjson.dumps()` serializes nested arrays in its default compact format, the array contents can exhaust the space reserved for the closing brackets. In release builds, the serializer can then write `]` past the end of the output buffer and corrupt the heap.  Versions 3.10.6 through 3.13.0 are affected on all platforms. In the 3.8.x series, only the following PyPI wheels are affected.  - macOS and glibc-based Linux (manylinux), 3.8.4 through 3.8.9 - musl-based Linux (musllinux), 3.8.4 through 3.8.6 - Windows, 3.8.4 and 3.8.6 "
+                },
+                {
+                    "id": "PYSEC-2026-4406",
+                    "fix_versions": [],
+                    "aliases": [
+                        "CVE-2026-120506",
+                        "GHSA-x24x-6cph-g679"
+                    ],
+                    "description": "Out-of-bounds write in the compact serializer of orjson. In affected releases through 3.11.9 the flaw is in Formatter::end_array; in versions 3.12.0 and 3.13.0 it is in CompactFormatter::array_close. Affected versions include orjson 3.10.6 through 3.13.0 on all platforms, together with certain 3.8.x wheels published on PyPI: 3.8.4 through 3.8.9 on macOS and glibc-based Linux (manylinux), 3.8.4 through 3.8.6 on musl-based Linux (musllinux), and 3.8.4 and 3.8.6 on Windows. In versions 3.10.6 through 3.13.0 the buffer-capacity checks performed before writing each closing ] are implemented as debug_assert! calls, which are compiled out in release builds and provide no protection; the affected 3.8.x wheels omit the capacity check entirely. When nested JSON arrays are serialized, they can consume the pre-reserved buffer space, causing closing brackets to be written beyond the allocated buffer boundary and producing a heap buffer overflow."
+                },
+                {
+                    "id": "PYSEC-2026-4403",
+                    "fix_versions": [],
+                    "aliases": [
+                        "CVE-2026-111182",
+                        "GHSA-8w9h-qcf8-jg86"
+                    ],
+                    "description": "Affects orjson 2.0.10 through 3.13.0. orjson.loads() caches JSON object keys by their 64-bit hashes. Releases beginning with 3.10.6 use XXH3, while earlier releases use WyHash or AHash; none of these hash functions are cryptographically secure. In all affected versions, the decoder reuses a cached key on a hash match without comparing the key strings. An attacker can supply a colliding key and thus poison the cache, causing the decoder to assign a value to the wrong field within the same document or in a later request handled by the same process. This can overwrite or hide a field used for authorization, potentially bypassing access controls even when the application first verifies a signature over the byte-level contents as in a JWT.  Unfixed in upstream orjson as of 3.13.0. We are not aware of evidence of exploitation in the wild."
+                },
+                {
+                    "id": "PYSEC-2026-4404",
+                    "fix_versions": [],
+                    "aliases": [
+                        "CVE-2026-111186",
+                        "GHSA-gxwc-9pfr-x84p"
+                    ],
+                    "description": "Affects orjson 3.12.0 and 3.13.0. The default compact serializer reserves output space for a Python list or tuple before writing its elements. Encoded strings can consume the space reserved for subsequent numbers, which the serializer writes without rechecking the remaining capacity in release builds. An attacker who can cause a service to serialize a crafted list of strings followed by numbers with orjson.dumps() can trigger a heap buffer overflow. The overflow can crash the process or disclose data from an earlier request in the returned JSON. With a suitable heap layout, subsequent use of a corrupted object can also allow the attacker to execute arbitrary code.  Unfixed in upstream orjson as of 3.13.0. We are not aware of evidence of exploitation in the wild."
+                },
+                {
+                    "id": "PYSEC-2026-4405",
+                    "fix_versions": [],
+                    "aliases": [
+                        "GHSA-xx49-6mph-j9xm",
+                        "CVE-2026-111189"
+                    ],
+                    "description": "Affects orjson 3.5.0 through 3.13.0. orjson.loads() reads the buffer address and length from a C-contiguous memoryview without checking whether the view has been released. If an application erroneously passes a released view after its backing storage has been freed, the decoder reads through a dangling pointer. This can crash the process or, if the allocator has reused the storage for another request, disclose that request\u2019s data to the caller.  Unfixed in upstream orjson as of 3.13.0. We are not aware of evidence of exploitation in the wild."
+                }
+            ]
+        },
+        {
+            "name": "packaging",
+            "version": "26.4",
+            "vulns": []
+        },
+        {
+            "name": "pandas",
+            "version": "3.1.2",
+            "vulns": []
+        },
+        {
+            "name": "pillow",
+            "version": "13.0.0",
+            "vulns": [
+                {
+                    "id": "CVE-2026-137940",
+                    "fix_versions": [],
+                    "aliases": [
+                        "GHSA-rr9w-vmjp-9cg9"
+                    ],
+                    "description": "### Summary ImageMath's integer divide and modulo operators guard against a zero divisor but not against `INT32_MIN` divided by `-1`, which overflows and raises a hardware divide exception. A mode-`I` image carrying `INT32_MIN` is obtainable from a crafted TIFF, so an application that runs an ImageMath divide or modulo against a `-1` operand can be crashed.  ### Details The macros check only `v2 != 0`:  - `src/_imagingmath.c:86` for `DIV_I` - `src/_imagingmath.c:89` for `MOD_I` - `src/_imagingmath.c:125-126` instantiate them over `INT32`  `INT32_MIN % -1` and `INT32_MIN / -1` overflow and trap. Mode `I` (signed 32-bit) comes from a TIFF with `SampleFormat=2` and `BitsPerSample=32`:  - `src/PIL/TiffImagePlugin.py:198`  ### PoC ```python from PIL import Image, ImageMath  # Mode \"I\" holds signed 32-bit pixels and is producible from a crafted TIFF. a = Image.new(\"I\", (1, 1)); a.putpixel((0, 0), -2147483648)   # INT32_MIN b = Image.new(\"I\", (1, 1)); b.putpixel((0, 0), -1) ImageMath.lambda_eval(lambda args: args[\"a\"] % args[\"b\"], a=a, b=b) ```  Run it: ``` $ python 06_poc.py Floating point exception (core dumped) ```  Observed on a source build of commit `3e2ab96`.  Under AddressSanitizer: ``` ==ERROR: AddressSanitizer: FPE on unknown address (pc ... in mod_I)     #0 mod_I    src/_imagingmath.c:126     #1 _binop   src/_imagingmath.c:247 SUMMARY: AddressSanitizer: FPE src/_imagingmath.c:126 in mod_I ``` Line 126 is the `BINOP(mod_I, MOD_I, INT32)` instantiation of the `MOD_I` macro from line 89.  ### Impact CWE-190 leading to SIGFPE. Any application that performs an ImageMath divide or modulo with a `-1` operand on pixels from an untrusted mode-`I` image is crashed."
+                }
+            ]
+        },
+        {
+            "name": "primp",
+            "version": "2.0.3",
+            "vulns": []
+        },
+        {
+            "name": "propcache",
+            "version": "0.5.4",
+            "vulns": []
+        },
+        {
+            "name": "pyasn1",
+            "version": "0.6.5",
+            "vulns": []
+        },
+        {
+            "name": "pyasn1-modules",
+            "version": "0.4.2",
+            "vulns": []
+        },
+        {
+            "name": "pycparser",
+            "version": "3.12",
+            "vulns": []
+        },
+        {
+            "name": "pycryptodomex",
+            "version": "3.24.2",
+            "vulns": []
+        },
+        {
+            "name": "pydantic",
+            "version": "2.14.4",
+            "vulns": []
+        },
+        {
+            "name": "pydantic-core",
+            "version": "2.50.5",
+            "vulns": []
+        },
+        {
+            "name": "pydantic-settings",
+            "version": "2.16.4",
+            "vulns": []
+        },
+        {
+            "name": "pydub",
+            "version": "0.25.1",
+            "vulns": []
+        },
+        {
+            "name": "pygments",
+            "version": "2.21.1",
+            "vulns": []
+        },
+        {
+            "name": "python-dateutil",
+            "version": "4.0.0",
+            "vulns": []
+        },
+        {
+            "name": "python-dotenv",
+            "version": "1.2.5",
+            "vulns": []
+        },
+        {
+            "name": "python-multipart",
+            "version": "0.0.37",
+            "vulns": []
+        },
+        {
+            "name": "pytz",
+            "version": "2026.6",
+            "vulns": []
+        },
+        {
+            "name": "pyyaml",
+            "version": "6.0.5",
+            "vulns": []
+        },
+        {
+            "name": "referencing",
+            "version": "0.37.0",
+            "vulns": []
+        },
+        {
+            "name": "regex",
+            "version": "2026.12.31",
+            "vulns": []
+        },
+        {
+            "name": "requests",
+            "version": "2.34.2",
+            "vulns": []
+        },
+        {
+            "name": "rich",
+            "version": "15.0.0",
+            "vulns": []
+        },
+        {
+            "name": "rpds-py",
+            "version": "2026.12.2",
+            "vulns": []
+        },
+        {
+            "name": "s3transfer",
+            "version": "0.19.5",
+            "vulns": []
+        },
+        {
+            "name": "safehttpx",
+            "version": "0.1.9",
+            "vulns": []
+        },
+        {
+            "name": "semantic-version",
+            "version": "2.10.0",
+            "vulns": []
+        },
+        {
+            "name": "shellingham",
+            "version": "1.5.4",
+            "vulns": []
+        },
+        {
+            "name": "six",
+            "version": "1.17.0",
+            "vulns": []
+        },
+        {
+            "name": "smolagents",
+            "version": "1.26.0",
+            "vulns": []
+        },
+        {
+            "name": "sniffio",
+            "version": "1.3.1",
+            "vulns": []
+        },
+        {
+            "name": "soupsieve",
+            "version": "4.0",
+            "vulns": []
+        },
+        {
+            "name": "starlette",
+            "version": "1.11.2",
+            "vulns": []
+        },
+        {
+            "name": "tenacity",
+            "version": "9.1.4",
+            "vulns": []
+        },
+        {
+            "name": "tiktoken",
+            "version": "0.14.0",
+            "vulns": []
+        },
+        {
+            "name": "tokenizers",
+            "version": "0.23.3",
+            "vulns": []
+        },
+        {
+            "name": "tomlkit",
+            "version": "0.14.0",
+            "vulns": []
+        },
+        {
+            "name": "tqdm",
+            "version": "4.70.2",
+            "vulns": []
+        },
+        {
+            "name": "truststore",
+            "version": "0.10.5",
+            "vulns": []
+        },
+        {
+            "name": "typer",
+            "version": "0.30.1",
+            "vulns": []
+        },
+        {
+            "name": "typing-extensions",
+            "version": "4.16.0",
+            "vulns": []
+        },
+        {
+            "name": "typing-inspection",
+            "version": "0.4.5",
+            "vulns": []
+        },
+        {
+            "name": "tzdata",
+            "version": "2026.6",
+            "vulns": []
+        },
+        {
+            "name": "urllib3",
+            "version": "2.8.1",
+            "vulns": []
+        },
+        {
+            "name": "uvicorn",
+            "version": "0.58.0",
+            "vulns": []
+        },
+        {
+            "name": "websockets",
+            "version": "16.1.1",
+            "vulns": []
+        },
+        {
+            "name": "yarl",
+            "version": "1.25.1",
+            "vulns": []
+        },
+        {
+            "name": "yt-dlp",
+            "version": "2026.7.4",
+            "vulns": []
+        },
+        {
+            "name": "yt-dlp-ejs",
+            "version": "0.8.0",
+            "vulns": []
+        },
+        {
+            "name": "zipp",
+            "version": "4.1.2",
+            "vulns": []
+        }
+    ],
+    "fixes": []
+}
