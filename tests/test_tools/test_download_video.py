@@ -1,13 +1,9 @@
-from src.tools.download_video import download_video
+from src.tools.download_video import download_video, extract_frames
 
 
-def test_download_video():
+def test_download_video(tmp_path):
     url = "https://www.youtube.com/watch?v=L1vXCYZAYYM"
-    res, _ = download_video(url=url)
-    assert res == f"Video at {url} downloaded and divide it in frames", (
-        "Error in download_video"
-    )
-
-
-if __name__ == "__main__":
-    test_download_video()
+    video_path, audio_path = download_video(url, tmp_path, with_audio=True)
+    assert audio_path != video_path
+    assert audio_path.stat().st_size > 0
+    assert len(extract_frames(video_path)) > 10

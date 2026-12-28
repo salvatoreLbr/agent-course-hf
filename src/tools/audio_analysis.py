@@ -1,7 +1,10 @@
-import os
+import mimetypes
+from pathlib import Path
+
 from google.genai import types
-from google import genai
 from smolagents.tools import Tool
+
+from src.tools.media_models import ask_gemini, transcribe, use_local
 
 
 class AnalyzeAudio(Tool):
@@ -14,22 +17,21 @@ class AnalyzeAudio(Tool):
     output_type = "string"
 
     def forward(self, file_path: str, prompt: str) -> str:
-        # Lettura file audio
-        with open(file_path, "rb") as f:
-            audio_data = f.read()
+        if use_local("audio"):
+            # All'agente serve il testo completo: la domanda la risolve lui
+            return f"Transcript:\n{transcribe(file_path) or '(no speech)'}"
 
-        # Preparazione input audio
-        # Gemini riconosce automaticamente il formato dai bytes,
-        # ma specificare il mime_type è buona norma
-        part_audio = types.Part.from_bytes(mime_type="audio/mp3", data=audio_data)
-        part_text = types.Part.from_text(text=prompt)
-
-        with genai.Client(api_key=os.getenv("GOOGLE_API_KEY")) as client:
-            response = client.models.generate_content(
-                model="gemini-2.5-flash",
-                contents=[types.Content(role="user", parts=[part_audio, part_text])],
-            )
-        return response.text
+        mime_type = mimetypes.guess_type(file_path)[0] or "audio/mpeg"
+        audio = types.Part.from_bytes(
+            mime_type=mime_type, data=Path(file_path).read_bytes()
+        )
+        return ask_gemini([audio], prompt)
 
     def __init__(self, *args, **kwargs):
         self.is_initialized = False
+        if use_local("audio"):
+            self.description = (
+                "Transcribe the speech of an audio file (e.g., .mp3, .wav). It always "
+                "returns the full transcript with timestamps, not an answer: print it "
+                "and read it."
+            )
