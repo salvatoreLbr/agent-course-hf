@@ -75,6 +75,7 @@ I modelli possono girare in locale, con [LM Studio](https://lmstudio.ai), oppure
 | `LOCAL_MODEL_ID` | `lm_studio/` seguito dall'id del modello | `lm_studio/qwen/qwen3.6-27b` |
 | `LOCAL_API_BASE` | indirizzo del server di LM Studio | `http://localhost:1234/v1` |
 | `LOCAL_API_KEY` | qualsiasi valore: LM Studio non lo verifica | `lm-studio` |
+| `REVIEWER` | `on` o `off`: controllore che esamina la domanda e la risposta, e interviene se l'agente è bloccato | `on` |
 | `WHISPER_MODEL` | modello che trascrive l'audio in locale, es. `small` o `medium` | `small` |
 
 Al primo uso, il modello di trascrizione viene scaricato in automatico (circa 0,5 GB per `small`).
@@ -104,6 +105,7 @@ Ogni risposta viene salvata in `reasoning_files/answers_cache.json`. Se rilanci,
 |---|---|
 | `src/app.py` | interfaccia Gradio, recupero delle domande e invio delle risposte |
 | `src/basic_agent.py` | configurazione dell'agente e scelta del modello |
+| `src/reviewer.py` | controllore dell'agente |
 | `src/tools/` | strumenti a disposizione dell'agente |
 | `src/answer_cache.py` | salvataggio delle risposte |
 | `src/parse_log.py` | report leggibili dai log dell'agente |

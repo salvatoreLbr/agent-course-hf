@@ -7,8 +7,10 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 from smolagents import CodeAgent, LiteLLMModel, InferenceClientModel
+from smolagents.models import ChatMessage, MessageRole
 
 from src.local_model import LOCAL_API_BASE, LOCAL_API_KEY, LOCAL_MODEL_ID
+from src.reviewer import Reviewer, reviewer_enabled
 from src.tools.audio_analysis import AnalyzeAudio
 from src.tools.final_answer import FinalAnswerTool
 from src.tools.image_analysis import AnalyzeImage
@@ -31,6 +33,7 @@ MAX_STEPS = 12
 PLANNING_INTERVAL = 4
 # Il default di smolagents (30s) interromperebbe l'analisi locale dei video
 CODE_TIMEOUT_SECONDS = 600
+NO_REASONING = {"reasoning_effort": "none"}  # parametro di LM Studio
 PLAN_STOP = "<end_plan>"  # smolagents la usa solo quando chiede un piano
 FALLBACK_ERROR = "Error in generating final LLM output"
 
@@ -70,7 +73,7 @@ class LocalReasoningModel(LiteLLMModel):
     def generate(self, messages, stop_sequences=None, **kwargs):
         if stop_sequences and PLAN_STOP in stop_sequences:
             # Ragionare su un piano costa minuti e non lo migliora in modo utile
-            kwargs["extra_body"] = {"reasoning_effort": "none"}
+            kwargs["extra_body"] = NO_REASONING
         message = super().generate(messages, stop_sequences=None, **kwargs)
         if isinstance(message.content, str):
             message.content = truncate_at_stop(message.content, stop_sequences)
@@ -118,6 +121,9 @@ class BasicAgent:
                 max_tokens=16384,
                 temperature=0.6,
             )
+        self.model = model
+        #: Il controllore usa lo stesso modello, ma senza la cronologia dell'agente
+        self.reviewer = Reviewer(self._ask_model) if reviewer_enabled() else None
         #: Set CodeAgent
         self.agent = CodeAgent(
             model=model,
@@ -137,12 +143,29 @@ class BasicAgent:
             prompt_templates=prompt_templates,
             instructions=f"{RESEARCH_INSTRUCTIONS}\n\n{ANSWER_INSTRUCTIONS}",
             executor_kwargs={"timeout_seconds": CODE_TIMEOUT_SECONDS},
+            step_callbacks=[self.reviewer.review_step] if self.reviewer else None,
+            final_answer_checks=(
+                [self.reviewer.review_answer] if self.reviewer else None
+            ),
         )
+
+    def _ask_model(self, prompt: str, think: bool) -> str:
+        content = [{"type": "text", "text": prompt}]
+        options = {}
+        if not think and isinstance(self.model, LocalReasoningModel):
+            options["extra_body"] = NO_REASONING
+        message = self.model.generate(
+            [ChatMessage(role=MessageRole.USER, content=content)], **options
+        )
+        return message.content or ""
 
     def __call__(self, question: str) -> str:
         print(f"Agent received question (first 50 chars): {question[:50]}...")
         try:
-            result = self.agent.run(question)
+            task = (
+                self.reviewer.review_question(question) if self.reviewer else question
+            )
+            result = self.agent.run(task)
             # smolagents restituisce questo errore come se fosse una risposta
             if result is None or FALLBACK_ERROR in str(result):
                 raise RuntimeError(f"Agent produced no answer: {result}")

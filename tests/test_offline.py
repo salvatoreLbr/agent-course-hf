@@ -34,6 +34,7 @@ def agent(tmp_path, monkeypatch):
     monkeypatch.setattr(basic_agent, "REASONING_DIR", tmp_path / "logs")
     agent = basic_agent.BasicAgent(cloud_model=False)
     agent.real_agent = agent.agent
+    agent.reviewer = None  # i test del controllore sono in test_reviewer.py
     agent.agent = FakeRunner()
     return agent
 
