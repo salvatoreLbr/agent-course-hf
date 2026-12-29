@@ -21,10 +21,11 @@ L'agente è un `CodeAgent` di [smolagents](https://github.com/huggingface/smolag
 - ricerca sul web e lettura di pagine
 - ricerca e lettura di Wikipedia, anche nelle versioni passate
 - analisi di video (anche YouTube), audio e immagini
+- lettura dei file allegati: fogli di calcolo, testo e codice
 
 I modelli possono girare in locale, con [LM Studio](https://lmstudio.ai), oppure in cloud (Hugging Face e Gemini).
 
-> **Limite attuale:** l'agente riceve solo il testo delle domande. I file allegati, presenti in 5 domande su 20, non vengono ancora scaricati.
+> **File allegati:** 5 domande su 20 hanno un file. Se il server del corso non lo fornisce, viene preso dal [dataset GAIA](https://huggingface.co/datasets/gaia-benchmark/GAIA): apri la pagina con il tuo account Hugging Face e accetta le condizioni di accesso. Senza il file, la domanda viene saltata e segnalata come errore.
 
 ## Requisiti
 
@@ -106,6 +107,7 @@ Ogni risposta viene salvata in `reasoning_files/answers_cache.json`. Se rilanci,
 | `src/app.py` | interfaccia Gradio, recupero delle domande e invio delle risposte |
 | `src/basic_agent.py` | configurazione dell'agente e scelta del modello |
 | `src/reviewer.py` | controllore dell'agente |
+| `src/attachments.py` | recupero dei file allegati alle domande |
 | `src/tools/` | strumenti a disposizione dell'agente |
 | `src/answer_cache.py` | salvataggio delle risposte |
 | `src/parse_log.py` | report leggibili dai log dell'agente |

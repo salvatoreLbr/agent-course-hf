@@ -4,6 +4,7 @@ import requests
 import pandas as pd
 
 from src.answer_cache import load_answers, save_answers
+from src.attachments import fetch_attachment
 from src.basic_agent import BasicAgent
 
 # (Keep Constants as is)
@@ -78,7 +79,10 @@ def run_and_submit_all(reuse_cache: bool, profile: gr.OAuthProfile | None):
                 submitted_answer = cached_answers[task_id]
                 print(f"Using cached answer for task {task_id}")
             else:
-                submitted_answer = agent(question_text)
+                file_name = item.get("file_name")
+                # Se il file manca la domanda fallisce subito, senza occupare il modello
+                file_path = fetch_attachment(task_id, file_name) if file_name else None
+                submitted_answer = agent(question_text, file_path)
                 cached_answers[task_id] = submitted_answer
                 try:
                     save_answers(cached_answers)

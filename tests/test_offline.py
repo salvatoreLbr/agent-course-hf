@@ -96,7 +96,7 @@ def test_only_failed_questions_are_rerun(tmp_path, monkeypatch):
     )
     calls, submitted, failing = [], [], {"q2"}
 
-    def fake_agent(question):
+    def fake_agent(question, file_path=None):
         calls.append(question)
         if question in failing:
             raise RuntimeError("overloaded")

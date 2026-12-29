@@ -50,7 +50,8 @@ class AnalyzeImage(Tool):
         image = to_png(data)
         if use_local("image"):
             question = {"type": "text", "text": prompt}
-            return ask_local([image_content(image, "image/png"), question])
+            # Sulle immagini il ragionamento può durare minuti e finire senza risposta
+            return ask_local([image_content(image, "image/png"), question], think=False)
         return ask_gemini(
             [types.Part.from_bytes(mime_type="image/png", data=image)], prompt
         )

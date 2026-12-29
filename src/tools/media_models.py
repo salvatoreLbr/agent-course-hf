@@ -11,9 +11,17 @@ from faster_whisper import WhisperModel
 from google import genai
 from google.genai import types
 
-from src.local_model import LOCAL_API_BASE, LOCAL_API_KEY, LOCAL_MODEL_ID
+from src.local_model import (
+    LOCAL_API_BASE,
+    LOCAL_API_KEY,
+    LOCAL_MODEL_ID,
+    NO_REASONING,
+)
 
 GEMINI_MODEL_ID = "gemini-2.5-flash"
+LOCAL_MAX_TOKENS = 8192
+# Una risposta diretta è breve: se si dilunga, il modello si sta ripetendo
+LOCAL_MAX_TOKENS_NO_REASONING = 1500
 
 
 def use_local(tool: str) -> bool:
@@ -47,22 +55,31 @@ def image_content(data: bytes, mime_type: str) -> dict:
     return {"type": "image_url", "image_url": {"url": url}}
 
 
-def ask_local(content: list[dict]) -> str:
+def ask_local(content: list[dict], think: bool = True) -> str:
+    """
+    Interroga il modello locale. Se il ragionamento consuma tutti i token e la risposta
+    resta vuota, riprova una volta senza.
+    """
     response = litellm.completion(
         model=LOCAL_MODEL_ID,
         api_base=LOCAL_API_BASE,
         api_key=LOCAL_API_KEY,
         messages=[{"role": "user", "content": content}],
-        max_tokens=8192,
+        max_tokens=LOCAL_MAX_TOKENS if think else LOCAL_MAX_TOKENS_NO_REASONING,
         temperature=0.2,
+        extra_body={} if think else NO_REASONING,
     )
     choice = response.choices[0]
     answer = (choice.message.content or "").strip()
+    if not answer and think:
+        return ask_local(content, think=False)
     if not answer:
         raise RuntimeError(
             f"The local model returned no answer (finish_reason={choice.finish_reason})"
             ": its context length may be too small"
         )
+    if choice.finish_reason == "length":
+        answer += "\n[Answer cut because too long: ask a simpler question]"
     return answer
 
 

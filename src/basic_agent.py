@@ -9,12 +9,19 @@ from dotenv import load_dotenv
 from smolagents import CodeAgent, LiteLLMModel, InferenceClientModel
 from smolagents.models import ChatMessage, MessageRole
 
-from src.local_model import LOCAL_API_BASE, LOCAL_API_KEY, LOCAL_MODEL_ID
+from src.attachments import describe_attachment
+from src.local_model import (
+    LOCAL_API_BASE,
+    LOCAL_API_KEY,
+    LOCAL_MODEL_ID,
+    NO_REASONING,
+)
 from src.reviewer import Reviewer, reviewer_enabled
 from src.tools.audio_analysis import AnalyzeAudio
 from src.tools.final_answer import FinalAnswerTool
 from src.tools.image_analysis import AnalyzeImage
 from src.tools.web_search import WebSearchTool
+from src.tools.read_file import ReadFileTool, ReadTableTool
 from src.tools.video_analysis import AnalyzeVideo
 from src.tools.visit_webapp import VisitWebpageTool
 from src.tools.wikipedia import WikipediaPageTool, WikipediaSearchTool
@@ -33,7 +40,6 @@ MAX_STEPS = 12
 PLANNING_INTERVAL = 4
 # Il default di smolagents (30s) interromperebbe l'analisi locale dei video
 CODE_TIMEOUT_SECONDS = 600
-NO_REASONING = {"reasoning_effort": "none"}  # parametro di LM Studio
 PLAN_STOP = "<end_plan>"  # smolagents la usa solo quando chiede un piano
 FALLBACK_ERROR = "Error in generating final LLM output"
 
@@ -135,6 +141,8 @@ class BasicAgent:
                 AnalyzeVideo(),
                 AnalyzeAudio(),
                 AnalyzeImage(),
+                ReadFileTool(),
+                ReadTableTool(),
                 final_answer,
             ],  ## add your tools here (don't remove final answer)
             max_steps=MAX_STEPS,
@@ -159,8 +167,10 @@ class BasicAgent:
         )
         return message.content or ""
 
-    def __call__(self, question: str) -> str:
+    def __call__(self, question: str, file_path: Path | None = None) -> str:
         print(f"Agent received question (first 50 chars): {question[:50]}...")
+        if file_path:
+            question = f"{question}\n\n{describe_attachment(file_path)}"
         try:
             task = (
                 self.reviewer.review_question(question) if self.reviewer else question

@@ -50,17 +50,42 @@ def test_unknown_backend_is_rejected(monkeypatch):
         media_models.use_local("video")
 
 
+def reply_with(monkeypatch, *answers):
+    """Modello locale finto: restituisce le risposte in ordine e registra le opzioni."""
+    options = []
+
+    def completion(**kwargs):
+        options.append(kwargs["extra_body"])
+        message = SimpleNamespace(content=answers[len(options) - 1])
+        choice = SimpleNamespace(message=message, finish_reason="length")
+        return SimpleNamespace(choices=[choice])
+
+    monkeypatch.setattr(media_models.litellm, "completion", completion)
+    return options
+
+
+def test_empty_local_answer_is_retried_without_reasoning(monkeypatch):
+    options = reply_with(monkeypatch, "", "ok")
+    assert media_models.ask_local([]).startswith("ok\n[Answer cut")
+    assert options == [{}, media_models.NO_REASONING]
+
+
 def test_empty_local_answer_is_an_error(monkeypatch):
-    choice = SimpleNamespace(
-        message=SimpleNamespace(content=""), finish_reason="length"
-    )
-    monkeypatch.setattr(
-        media_models.litellm,
-        "completion",
-        lambda **k: SimpleNamespace(choices=[choice]),
-    )
+    options = reply_with(monkeypatch, "", "")
     with pytest.raises(RuntimeError, match="length"):
         media_models.ask_local([])
+    assert len(options) == 2
+
+
+def test_local_images_skip_reasoning(monkeypatch, tmp_path):
+    path = tmp_path / "a.png"
+    cv2.imwrite(str(path), np.zeros((10, 10, 3), np.uint8))
+    monkeypatch.setenv("IMAGE_BACKEND", "local")
+    options = reply_with(monkeypatch, "black")
+    assert (
+        image_analysis.AnalyzeImage().forward(str(path), "color?").startswith("black")
+    )
+    assert options == [media_models.NO_REASONING]
 
 
 def test_local_video_sends_frames_and_transcript(monkeypatch, video):
