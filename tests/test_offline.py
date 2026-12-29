@@ -45,6 +45,9 @@ def test_configuration(agent):
     assert basic_agent.ANSWER_INSTRUCTIONS in real.system_prompt
     fallback_prompt = real.prompt_templates["final_answer"]["post_messages"]
     assert basic_agent.ANSWER_INSTRUCTIONS in fallback_prompt
+    assert basic_agent.RESEARCH_INSTRUCTIONS in real.system_prompt
+    for name in ("initial_plan", "update_plan_post_messages"):
+        assert basic_agent.PLANNING_RULES in real.prompt_templates["planning"][name]
 
 
 def test_one_log_per_question(agent, tmp_path):
@@ -152,3 +155,17 @@ def test_local_model_applies_stop_only_to_the_answer(agent, monkeypatch):
     message = agent.real_agent.model.generate([], stop_sequences=stops)
     assert received["stop"] is None
     assert message.content == "Thought: x <code>1"
+
+
+def test_local_model_skips_reasoning_only_for_plans(agent, monkeypatch):
+    received = []
+
+    def fake_generate(self, messages, stop_sequences=None, **kwargs):
+        received.append(kwargs)
+        return SimpleNamespace(content="text")
+
+    monkeypatch.setattr(basic_agent.LiteLLMModel, "generate", fake_generate)
+    model = agent.real_agent.model
+    model.generate([], stop_sequences=["<end_plan>"])
+    model.generate([], stop_sequences=["Observation:"])
+    assert received == [{"extra_body": {"reasoning_effort": "none"}}, {}]

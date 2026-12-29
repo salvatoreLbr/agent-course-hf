@@ -1,26 +1,73 @@
-from smolagents.tools import Tool
+import os
+
+import requests
 from ddgs import DDGS
+from smolagents.tools import Tool
+
+TAVILY_URL = "https://api.tavily.com/search"
+# Ogni risultato resta nel contesto del modello fino alla fine della domanda
+MAX_EXTRACT_CHARS = 700
 
 
-class DuckDuckGoSearchTool(Tool):
+def format_results(results: list[tuple[str, str, str]]) -> str:
+    # Alcuni motori restituiscono link relativi, inutilizzabili
+    valid = [r for r in results if r[1].startswith("http")]
+    if not valid:
+        raise RuntimeError("no results with a valid link")
+    return "\n\n".join(
+        f"[{title}]({url})\n{text[:MAX_EXTRACT_CHARS]}" for title, url, text in valid
+    )
+
+
+def search_tavily(query: str, max_results: int) -> str:
+    key = os.getenv("TAVILY_API_KEY")
+    # Senza chiave Tavily resta utilizzabile, ma con un limite di frequenza più basso
+    headers = (
+        {"Authorization": f"Bearer {key}"}
+        if key
+        else {"X-Tavily-Access-Mode": "keyless"}
+    )
+    response = requests.post(
+        TAVILY_URL,
+        headers=headers,
+        json={"query": query, "max_results": max_results, "search_depth": "basic"},
+        timeout=30,
+    )
+    response.raise_for_status()
+    results = response.json()["results"]
+    return format_results([(r["title"], r["url"], r["content"]) for r in results])
+
+
+def search_ddgs(query: str, max_results: int) -> str:
+    results = DDGS().text(query, max_results=max_results)
+    return format_results([(r["title"], r["href"], r["body"]) for r in results])
+
+
+class WebSearchTool(Tool):
     name = "web_search"
-    description = "Performs a duckduckgo web search based on your query (think a Google search) then returns the top search results."
+    description = (
+        "Searches the web and returns the most relevant results with their links and "
+        "a short extract of each page: open the page with visit_webpage to read more. For encyclopedic facts prefer wikipedia_search."
+    )
     inputs = {
         "query": {"type": "string", "description": "The search query to perform."}
     }
     output_type = "string"
 
-    def __init__(self, max_results=10, **kwargs):
+    def __init__(self, max_results: int = 6):
         super().__init__()
         self.max_results = max_results
-        self.ddgs = DDGS(**kwargs)
 
     def forward(self, query: str) -> str:
-        results = self.ddgs.text(query, max_results=self.max_results)
-        if len(results) == 0:
-            raise Exception("No results found! Try a less restrictive/shorter query.")
-        postprocessed_results = [
-            f"[{result['title']}]({result['href']})\n{result['body']}"
-            for result in results
-        ]
-        return "## Search Results\n\n" + "\n\n".join(postprocessed_results)
+        errors = []
+        for name, search in (("Tavily", search_tavily), ("ddgs", search_ddgs)):
+            try:
+                return "## Search Results\n\n" + search(query, self.max_results)
+            except Exception as e:
+                print(f"Web search with {name} failed: {e}")
+                errors.append(f"{name}: {e}")
+
+        raise RuntimeError(
+            f"Web search is not available now ({'; '.join(errors)}). Do not repeat it "
+            "with similar words: use wikipedia_search or visit_webpage instead."
+        )

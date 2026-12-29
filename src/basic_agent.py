@@ -12,9 +12,10 @@ from src.local_model import LOCAL_API_BASE, LOCAL_API_KEY, LOCAL_MODEL_ID
 from src.tools.audio_analysis import AnalyzeAudio
 from src.tools.final_answer import FinalAnswerTool
 from src.tools.image_analysis import AnalyzeImage
-from src.tools.web_search import DuckDuckGoSearchTool
+from src.tools.web_search import WebSearchTool
 from src.tools.video_analysis import AnalyzeVideo
 from src.tools.visit_webapp import VisitWebpageTool
+from src.tools.wikipedia import WikipediaPageTool, WikipediaSearchTool
 from src.parse_log import main
 
 import litellm
@@ -30,6 +31,7 @@ MAX_STEPS = 12
 PLANNING_INTERVAL = 4
 # Il default di smolagents (30s) interromperebbe l'analisi locale dei video
 CODE_TIMEOUT_SECONDS = 600
+PLAN_STOP = "<end_plan>"  # smolagents la usa solo quando chiede un piano
 FALLBACK_ERROR = "Error in generating final LLM output"
 
 # GAIA valuta con exact match: conta anche il formato della risposta
@@ -40,6 +42,18 @@ ANSWER_INSTRUCTIONS = """Your final answer is graded by exact match, so its form
 - If a list is asked for, separate the items with a comma and a space, and apply the rules above to each item.
 - Formatting requested by the question (order, decimals, units, notation) always takes precedence over these rules.
 Before calling `final_answer`, re-read the question and check that the answer has exactly the requested form."""
+
+RESEARCH_INSTRUCTIONS = """How to research:
+- The question may be read in more than one way. If two searches do not confirm your reading of it, do not rephrase the same search: list the other possible readings and check them.
+- Never present a guess as a fact: base the answer on what the tools returned."""
+
+PLANNING_RULES = """
+
+Rules for the survey and the plan:
+- Copy the question word for word in 1.1, without rephrasing it.
+- List every ambiguous term of the question with all its plausible readings. Do not discard a reading unless a tool result rules it out.
+- If previous searches did not confirm a reading, the plan must start from a different one.
+- Facts that no tool returned are guesses: do not list them as learned."""
 
 
 def truncate_at_stop(text: str, stop_sequences: list[str] | None) -> str:
@@ -54,6 +68,9 @@ class LocalReasoningModel(LiteLLMModel):
     al testo della risposta."""
 
     def generate(self, messages, stop_sequences=None, **kwargs):
+        if stop_sequences and PLAN_STOP in stop_sequences:
+            # Ragionare su un piano costa minuti e non lo migliora in modo utile
+            kwargs["extra_body"] = {"reasoning_effort": "none"}
         message = super().generate(messages, stop_sequences=None, **kwargs)
         if isinstance(message.content, str):
             message.content = truncate_at_stop(message.content, stop_sequences)
@@ -81,6 +98,9 @@ class BasicAgent:
             prompt_templates["final_answer"]["post_messages"] += (
                 "\n\n" + ANSWER_INSTRUCTIONS
             )
+            # Nemmeno i prompt dei piani contengono il system prompt
+            for name in ("initial_plan", "update_plan_post_messages"):
+                prompt_templates["planning"][name] += PLANNING_RULES
             final_answer = FinalAnswerTool()
         #: Set model in cloud or local
         if cloud_model:
@@ -102,7 +122,9 @@ class BasicAgent:
         self.agent = CodeAgent(
             model=model,
             tools=[
-                DuckDuckGoSearchTool(),
+                WebSearchTool(),
+                WikipediaSearchTool(),
+                WikipediaPageTool(),
                 VisitWebpageTool(),
                 AnalyzeVideo(),
                 AnalyzeAudio(),
@@ -113,7 +135,7 @@ class BasicAgent:
             verbosity_level=2,
             planning_interval=PLANNING_INTERVAL,
             prompt_templates=prompt_templates,
-            instructions=ANSWER_INSTRUCTIONS,
+            instructions=f"{RESEARCH_INSTRUCTIONS}\n\n{ANSWER_INSTRUCTIONS}",
             executor_kwargs={"timeout_seconds": CODE_TIMEOUT_SECONDS},
         )
 
