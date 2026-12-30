@@ -1,4 +1,4 @@
-"""Test senza rete né modelli: log, cache, formato risposta e invio."""
+"""Tests without network or models: log, cache, answer format and submission."""
 
 import json
 from types import SimpleNamespace
@@ -8,7 +8,7 @@ import pytest
 
 from src import answer_cache, basic_agent
 
-# In locale Gradio richiede il login HF già all'import dell'app
+# Locally, Gradio already requires the HF login when the app is imported
 with patch("gradio.routes.attach_oauth"):
     from src import app
 
@@ -34,7 +34,7 @@ def agent(tmp_path, monkeypatch):
     monkeypatch.setattr(basic_agent, "REASONING_DIR", tmp_path / "logs")
     agent = basic_agent.BasicAgent(cloud_model=False)
     agent.real_agent = agent.agent
-    agent.reviewer = None  # i test del controllore sono in test_reviewer.py
+    agent.reviewer = None  # the reviewer is tested in test_reviewer.py
     agent.agent = FakeRunner()
     return agent
 

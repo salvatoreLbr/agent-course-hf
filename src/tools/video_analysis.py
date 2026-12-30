@@ -14,14 +14,14 @@ from src.tools.media_models import (
     use_local,
 )
 
-# Con questi limiti fotogrammi e trascrizione stanno in un contesto da 32k token
+# With these limits, frames and transcript fit in a 32k-token context
 LOCAL_MAX_FRAMES = 48
 LOCAL_MAX_WIDTH = 512
 LOCAL_MAX_TRANSCRIPT_CHARS = 30000
 
 
 def youtube_watch_url(url: str) -> str | None:
-    """Riporta un link YouTube alla forma watch?v=ID; None se non è un video YouTube."""
+    """Normalize a YouTube link to watch?v=ID; None if it is not a YouTube video."""
     parsed = urlparse(url)
     host = (parsed.hostname or "").removeprefix("www.").removeprefix("m.")
     path = parsed.path.strip("/").split("/")
@@ -61,7 +61,7 @@ def analyze_locally(url: str, prompt: str) -> str:
 def analyze_with_gemini(url: str, prompt: str) -> str:
     youtube_url = youtube_watch_url(url)
     if youtube_url:
-        # Gemini legge il video da YouTube, audio compreso, senza scaricarlo
+        # Gemini reads the video from YouTube, audio included, without downloading it
         video = types.Part(file_data=types.FileData(file_uri=youtube_url))
         return ask_gemini([video], prompt)
 
@@ -88,7 +88,7 @@ class AnalyzeVideo(Tool):
 
     def __init__(self, *args, **kwargs):
         self.is_initialized = False
-        # L'agente deve sapere se può fare domande sull'audio
+        # The agent must know whether it can ask about the audio
         if use_local("video"):
             self.description += " It sees the images and knows what is said."
         else:

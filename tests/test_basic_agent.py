@@ -1,12 +1,9 @@
-from src.app import BasicAgent
+import pytest
+
+from src.basic_agent import BasicAgent
 
 
-def test_BasicAgent():
-    question = "In the video https://www.youtube.com/watch?v=L1vXCYZAYYM, what is the highest number of bird species to be on camera simultaneously?"
-    agent = BasicAgent(cloud_model=False)
-    submitted_answer = agent(question=question)
-    print(submitted_answer)
-
-
-if __name__ == "__main__":
-    test_BasicAgent()
+@pytest.mark.integration
+def test_agent_answers_with_a_number():
+    question = "How many days are there in a leap year?"
+    assert BasicAgent(cloud_model=False)(question) == "366"

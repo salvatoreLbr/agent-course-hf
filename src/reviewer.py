@@ -1,13 +1,16 @@
 """
-Controllore dell'agente: esamina la domanda, interviene quando l'agente è bloccato e
-verifica la risposta. A ogni controllo riparte da zero, senza la cronologia dell'agente:
-altrimenti ne erediterebbe anche le convinzioni sbagliate.
+Agent reviewer: examines the question, steps in when the agent is stuck and checks the
+answer. Every check starts from scratch, without the agent's history: otherwise the
+reviewer would also inherit its wrong beliefs.
 """
 
 import ast
+import logging
 import os
 import re
 from collections.abc import Callable
+
+logger = logging.getLogger(__name__)
 
 MAX_ADVICE = 2
 MAX_REJECTIONS = 1
@@ -56,7 +59,7 @@ Reply with one line: "ACCEPT" or "REJECT: " followed by the problem and what to 
 
 
 def extract_calls(code: str | None) -> list[tuple[str, tuple]]:
-    """Trova nel codice le chiamate con argomenti costanti: (funzione, argomenti)."""
+    """Find the calls with constant arguments in the code: (function, arguments)."""
     try:
         tree = ast.parse(code or "")
     except SyntaxError:
@@ -73,8 +76,8 @@ def extract_calls(code: str | None) -> list[tuple[str, tuple]]:
 
 def is_repeated(call: tuple[str, tuple], previous: list[tuple[str, tuple]]) -> bool:
     """
-    Una ricerca è ripetuta se condivide gran parte delle parole con una precedente; le
-    altre chiamate solo se identiche, perché rileggere un'altra pagina è legittimo.
+    A search is repeated if it shares most of its words with a previous one; other calls
+    only if identical, because reading another page is legitimate.
     """
     if call in previous:
         return True
@@ -91,7 +94,7 @@ def is_repeated(call: tuple[str, tuple], previous: list[tuple[str, tuple]]) -> b
 
 
 def reviewer_enabled() -> bool:
-    """Legge REVIEWER: "on" (default) oppure "off", utile per confrontare i risultati."""
+    """Read REVIEWER: "on" (default) or "off", useful to compare results."""
     value = os.getenv("REVIEWER", "on").strip().lower()
     if value not in ("on", "off"):
         raise ValueError(f"REVIEWER must be 'on' or 'off', got {value!r}")
@@ -100,7 +103,7 @@ def reviewer_enabled() -> bool:
 
 class Reviewer:
     def __init__(self, ask: Callable[[str, bool], str]):
-        """`ask(prompt, think)` interroga il modello, con o senza ragionamento."""
+        """`ask(prompt, think)` queries the model, with or without reasoning."""
         self.ask = ask
         self.reset("")
 
@@ -115,15 +118,15 @@ class Reviewer:
         self.rejections = 0
 
     def _ask(self, prompt: str, think: bool) -> str:
-        """Se il controllore non risponde, l'agente prosegue come se non ci fosse."""
+        """If the reviewer does not reply, the agent goes on as if it were not there."""
         try:
             return self.ask(prompt, think).strip()
         except Exception as e:
-            print(f"Reviewer not available: {e}")
+            logger.warning("Reviewer not available: %s", e)
             return ""
 
     def review_question(self, question: str) -> str:
-        """Restituisce il compito per l'agente: la domanda con le note del controllore."""
+        """Return the task for the agent: the question with the reviewer's notes."""
         self.reset(question)
         self.notes = self._ask(QUESTION_PROMPT.format(question=question), think=True)
         if re.match(r"\W*NONE\b", self.notes):
@@ -145,21 +148,21 @@ class Reviewer:
         return None
 
     def review_step(self, step, agent) -> None:
-        """Callback di smolagents, chiamata prima che lo step entri in memoria."""
+        """smolagents callback, called before the step enters the memory."""
         if step.is_final_answer:
             return
         for call in extract_calls(step.code_action):
             name, args = call
             outcome = "failed" if step.error else "done"
             self.tried.append(f"- {name}({', '.join(map(repr, args))}): {outcome}")
-            # Rifare una chiamata dopo aver corretto il codice non è una ripetizione
+            # Redoing a call after fixing the code is not a repetition
             if not step.error:
                 self.repeated += is_repeated(call, self.calls)
                 self.calls.append(call)
         self.failed += step.error is not None
 
         reason = self.stuck_reason(step.step_number, agent.max_steps)
-        # All'ultimo step il consiglio non potrebbe più essere seguito
+        # At the last step there is no room left to follow the advice
         if (
             not reason
             or self.advice_given >= MAX_ADVICE
@@ -177,12 +180,12 @@ class Reviewer:
         self.advice_given += 1
         self.repeated = self.failed = 0
         if advice:
-            print(f"Reviewer advice ({reason}): {advice}")
+            logger.info("Reviewer advice (%s): %s", reason, advice)
             note = f"[Reviewer: you are stuck ({reason}). Change approach]\n{advice}"
             step.observations = f"{step.observations or ''}\n\n{note}".strip()
 
     def review_answer(self, answer, memory, agent=None) -> bool:
-        """Controllo finale di smolagents: un'eccezione respinge la risposta."""
+        """smolagents final check: raising an exception rejects the answer."""
         if self.rejections >= MAX_REJECTIONS:
             return True
         observations = [getattr(s, "observations", None) or "" for s in memory.steps]
@@ -196,7 +199,7 @@ class Reviewer:
             ),
             think=True,
         )
-        print(f"Reviewer verdict on {answer!r}: {verdict}")
+        logger.info("Reviewer verdict on %r: %s", answer, verdict)
         rejected = re.search(r"^\W*REJECT\W*(.*)", verdict, re.MULTILINE | re.DOTALL)
         if rejected:
             self.rejections += 1

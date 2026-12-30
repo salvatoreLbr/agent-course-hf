@@ -1,4 +1,4 @@
-"""Test di ricerca web, lettura pagine e Wikipedia, senza rete."""
+"""Tests of web search, page reading and Wikipedia, without network."""
 
 from types import SimpleNamespace
 
@@ -55,7 +55,7 @@ GOOD = {"title": "good", "url": "https://a.b", "content": "text"}
 
 @pytest.fixture
 def engines(monkeypatch):
-    """Tavily e ddgs finti: `tavily` e `ddgs` sono i risultati, `headers` la richiesta."""
+    """Fake Tavily and ddgs: `tavily` and `ddgs` are the results, `headers` the request."""
     state = SimpleNamespace(tavily=[], ddgs=[], headers=None)
 
     def post(url, headers, json, timeout):

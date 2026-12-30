@@ -1,37 +1,32 @@
-#!/usr/bin/env python3
 """
-parse_smolagents_log.py
-========================
-Converte un log JSON prodotto da un agente smolagents (Hugging Face) in un
-report Markdown leggibile, che riepiloga passo-per-passo:
+Converts the JSON log of a smolagents agent into a readable Markdown report with:
 
-- Il task originale
-- Le fasi di "planning" (facts survey + piano) generate dal modello
-- Gli step di esecuzione: thought, codice eseguito, osservazioni, errori
-- Il consumo di token (input / output / totale) per ogni chiamata al modello
-- I tempi di esecuzione (durata di ogni step)
-- Un riepilogo finale con i totali (token, tempo, numero di step, esito)
+- a summary with the totals (tokens, time, number of steps, outcome)
+- the original task
+- the planning phases (facts survey and plan)
+- the execution steps: thought, executed code, observations, errors
+- tokens and duration of every step
 
-Uso:
-    python parse_smolagents_log.py input_log.json -o report.md
-
-Se -o non è specificato, il file di output si chiama <input>_report.md
+The report is saved next to the log, as <log name>_report.md.
 """
 
 import json
-from pathlib import Path
+import logging
 from datetime import datetime
+from pathlib import Path
+
+logger = logging.getLogger(__name__)
 
 
 # --------------------------------------------------------------------------
-# Utility di formattazione
+# Formatting helpers
 # --------------------------------------------------------------------------
 
 
 def fmt_duration(seconds):
-    """Converte secondi in una stringa leggibile (es. 9m 12s)."""
+    """Convert seconds to a readable string (e.g. 9m 12s)."""
     if seconds is None:
-        return "n/d"
+        return "n/a"
     seconds = float(seconds)
     m, s = divmod(int(round(seconds)), 60)
     h, m = divmod(m, 60)
@@ -43,21 +38,21 @@ def fmt_duration(seconds):
 
 
 def fmt_tokens(token_usage):
-    """Formatta il dizionario token_usage in una riga compatta."""
+    """Format the token_usage dictionary as a compact line."""
     if not token_usage:
-        return "n/d"
+        return "n/a"
     inp = token_usage.get("input_tokens", "-")
     out = token_usage.get("output_tokens", "-")
     tot = token_usage.get("total_tokens", "-")
-    return f"input: {inp} · output: {out} · totale: {tot}"
+    return f"input: {inp} · output: {out} · total: {tot}"
 
 
 def code_block(text, lang=""):
-    """Racchiude un testo in un blocco di codice Markdown, gestendo i backtick."""
+    """Wrap a text in a Markdown code block, handling backticks."""
     if text is None:
         return ""
     fence = "```"
-    # Se il testo contiene già ``` alziamo il numero di backtick della fence
+    # If the text already contains ```, use a longer fence
     while fence in text:
         fence += "`"
     return f"{fence}{lang}\n{text.strip()}\n{fence}"
@@ -65,47 +60,46 @@ def code_block(text, lang=""):
 
 def split_thought_and_code(model_output):
     """
-    Separa, dal testo grezzo del modello, la parte di 'Thought' (ragionamento)
-    da quella di codice, individuando il primo blocco ```...``` o <code>...</code>.
-    Ritorna (thought_text, code_text_o_None).
+    Split the raw model output into thought and code, looking for the first ```...``` or
+    <code>...</code> block. Return (thought, code), each None if missing.
     """
     if not model_output:
         return None, None
 
     text = model_output
 
-    # Caso 1: fence markdown ```python ... ```
+    # Case 1: Markdown fence ```python ... ```
     if "```" in text:
         before, _, rest = text.partition("```")
         thought = before.strip()
-        # rimuove eventuale specificatore di linguaggio (es. "python\n")
+        # drop the language specifier, if any (e.g. "python\n")
         code_part = rest.split("```", 1)[0]
         code_part = code_part.split("\n", 1)[1] if "\n" in code_part else code_part
         return (thought or None), code_part.strip() or None
 
-    # Caso 2: tag <code>...</code>
+    # Case 2: <code>...</code>
     if "<code>" in text:
         before, _, rest = text.partition("<code>")
         thought = before.strip()
         code_part = rest.split("</code>", 1)[0]
         return (thought or None), code_part.strip() or None
 
-    # Nessun blocco di codice individuato: tutto è "thought"
+    # No code block found: everything is thought
     return text.strip(), None
 
 
 # --------------------------------------------------------------------------
-# Classificazione delle entry del log
+# Classification of the log entries
 # --------------------------------------------------------------------------
 
 
 def classify_entry(entry):
     """
-    Determina il tipo di una entry del log:
-    - 'task'       -> entry iniziale con il task da risolvere
-    - 'planning'   -> entry di facts-survey / pianificazione (ha 'plan', non ha 'step_number')
-    - 'execution'  -> step di esecuzione vero e proprio (ha 'step_number')
-    - 'unknown'    -> tutto il resto
+    Return the type of a log entry:
+    - 'task'       -> first entry, with the task to solve
+    - 'planning'   -> facts survey and plan (has 'plan', not 'step_number')
+    - 'execution'  -> execution step (has 'step_number')
+    - 'unknown'    -> anything else
     """
     if "task" in entry and "task_images" in entry and "step_number" not in entry:
         return "task"
@@ -117,32 +111,32 @@ def classify_entry(entry):
 
 
 # --------------------------------------------------------------------------
-# Generazione delle sezioni Markdown
+# Markdown sections
 # --------------------------------------------------------------------------
 
 
 def render_task(entry, index):
     lines = ["## 🎯 Task", ""]
-    lines.append(entry.get("task", "n/d"))
+    lines.append(entry.get("task", "n/a"))
     lines.append("")
     return "\n".join(lines)
 
 
 def render_planning(entry, index, counter):
-    title = f"## 🧭 Pianificazione #{counter}"
+    title = f"## 🧭 Planning #{counter}"
     lines = [title, ""]
 
     timing = entry.get("timing") or {}
     tokens = entry.get("token_usage") or {}
 
-    lines.append(f"- **Durata:** {fmt_duration(timing.get('duration'))}")
+    lines.append(f"- **Duration:** {fmt_duration(timing.get('duration'))}")
     lines.append(f"- **Token:** {fmt_tokens(tokens)}")
     lines.append("")
 
     plan_text = entry.get("plan")
     if plan_text:
         lines.append(
-            "<details><summary>Facts survey &amp; piano completo (clicca per espandere)</summary>"
+            "<details><summary>Facts survey &amp; full plan (click to expand)</summary>"
         )
         lines.append("")
         lines.append(plan_text)
@@ -158,52 +152,52 @@ def render_execution(entry, index):
     error = entry.get("error")
 
     if is_final:
-        status_badge = "✅ Risposta finale"
+        status_badge = "✅ Final answer"
     elif error:
-        status_badge = "❌ Errore"
+        status_badge = "❌ Error"
     elif entry.get("code_action") is None and not entry.get("tool_calls"):
-        status_badge = "⚪ Nessuna azione (step vuoto)"
+        status_badge = "⚪ No action (empty step)"
     else:
-        status_badge = "▶️ Eseguito"
+        status_badge = "▶️ Executed"
 
     lines = [f"## 🔧 Step {step_num} — {status_badge}", ""]
 
     timing = entry.get("timing") or {}
     tokens = entry.get("token_usage") or {}
-    lines.append(f"- **Durata:** {fmt_duration(timing.get('duration'))}")
+    lines.append(f"- **Duration:** {fmt_duration(timing.get('duration'))}")
     lines.append(f"- **Token:** {fmt_tokens(tokens)}")
     lines.append("")
 
-    # Thought (ragionamento) + eventuale codice, estratti dal testo del modello
+    # Thought and code, if any, extracted from the model output
     model_output = entry.get("model_output")
     thought, inline_code = split_thought_and_code(model_output)
 
     if thought:
-        lines.append("**💭 Thought (ragionamento del modello):**")
+        lines.append("**💭 Thought:**")
         lines.append("")
         lines.append(thought)
         lines.append("")
 
-    # Codice effettivamente eseguito (preferiamo 'code_action', più affidabile
-    # dei tool_calls perché già ripulito dal parser dell'agente)
+    # Code actually executed ('code_action' is more reliable than the tool calls,
+    # because the agent's parser has already cleaned it)
     code_to_show = entry.get("code_action") or inline_code
     if code_to_show:
-        lines.append("**🐍 Codice eseguito:**")
+        lines.append("**🐍 Executed code:**")
         lines.append("")
         lines.append(code_block(code_to_show, "python"))
         lines.append("")
 
-    # Tool calls "grezzi" (nome tool + id), utile se differiscono dal code_action
+    # Raw tool calls (name and id), useful if they differ from code_action
     tool_calls = entry.get("tool_calls") or []
     if tool_calls:
         names = ", ".join(
             f"`{tc.get('function', {}).get('name', '?')}` (id: {tc.get('id', '?')})"
             for tc in tool_calls
         )
-        lines.append(f"**🛠️ Tool invocati:** {names}")
+        lines.append(f"**🛠️ Tools called:** {names}")
         lines.append("")
 
-    # Osservazioni (output stampato durante l'esecuzione)
+    # Observations (output printed during execution)
     observations = entry.get("observations")
     if observations:
         lines.append("**👁️ Observation:**")
@@ -211,19 +205,19 @@ def render_execution(entry, index):
         lines.append(code_block(observations))
         lines.append("")
 
-    # Errori
+    # Errors
     if error:
         err_type = error.get("type", "Error")
         err_msg = error.get("message", "")
-        lines.append(f"**❌ Errore ({err_type}):**")
+        lines.append(f"**❌ Error ({err_type}):**")
         lines.append("")
         lines.append(code_block(err_msg))
         lines.append("")
 
-    # Output finale, se presente
+    # Final output, if any
     action_output = entry.get("action_output")
     if action_output is not None:
-        lines.append("**📤 Output azione:**")
+        lines.append("**📤 Action output:**")
         lines.append("")
         lines.append(code_block(str(action_output)))
         lines.append("")
@@ -234,12 +228,12 @@ def render_execution(entry, index):
 
 
 # --------------------------------------------------------------------------
-# Riepilogo finale
+# Summary
 # --------------------------------------------------------------------------
 
 
 def render_summary(entries):
-    lines = ["## 📊 Riepilogo generale", ""]
+    lines = ["## 📊 Summary", ""]
 
     total_in, total_out, total_tot = 0, 0, 0
     total_time = 0.0
@@ -264,18 +258,16 @@ def render_summary(entries):
             if e.get("is_final_answer"):
                 final_answer = e.get("action_output")
 
-    lines.append(f"- **Fasi di pianificazione:** {n_planning}")
+    lines.append(f"- **Planning phases:** {n_planning}")
+    lines.append(f"- **Execution steps:** {n_execution} (with errors: {n_errors})")
+    lines.append(f"- **Total time:** {fmt_duration(total_time)}")
     lines.append(
-        f"- **Step di esecuzione:** {n_execution} (di cui in errore: {n_errors})"
-    )
-    lines.append(f"- **Tempo totale:** {fmt_duration(total_time)}")
-    lines.append(
-        f"- **Token totali:** input {total_in} · output {total_out} · totale {total_tot}"
+        f"- **Total tokens:** input {total_in} · output {total_out} · total {total_tot}"
     )
     if final_answer is not None:
-        lines.append(f"- **Risposta finale:** {final_answer}")
+        lines.append(f"- **Final answer:** {final_answer}")
     else:
-        lines.append("- **Risposta finale:** non ancora raggiunta in questo log")
+        lines.append("- **Final answer:** not reached in this log")
     lines.append("")
     return "\n".join(lines)
 
@@ -287,10 +279,10 @@ def render_summary(entries):
 
 def build_report(entries, source_name):
     parts = []
-    parts.append("# Report esecuzione agente smolagents")
+    parts.append("# smolagents run report")
     parts.append("")
     parts.append(
-        f"*Generato il {datetime.now().strftime('%Y-%m-%d %H:%M:%S')} a partire da `{source_name}`*"
+        f"*Generated on {datetime.now().strftime('%Y-%m-%d %H:%M:%S')} from `{source_name}`*"
     )
     parts.append("")
     parts.append("---")
@@ -298,7 +290,7 @@ def build_report(entries, source_name):
 
     planning_counter = 0
 
-    # Riepilogo posizionato in cima per una lettura rapida
+    # Summary at the top, for a quick read
     parts.append(render_summary(entries))
     parts.append("---")
     parts.append("")
@@ -313,8 +305,8 @@ def build_report(entries, source_name):
         elif etype == "execution":
             parts.append(render_execution(entry, i))
         else:
-            # Entry non riconosciuta: la segnaliamo senza bloccare il parsing
-            parts.append(f"## ⚠️ Entry #{i} non riconosciuta")
+            # Unknown entry: report it without stopping
+            parts.append(f"## ⚠️ Unknown entry #{i}")
             parts.append("")
             parts.append(code_block(json.dumps(entry, indent=2, ensure_ascii=False)))
             parts.append("")
@@ -325,15 +317,15 @@ def build_report(entries, source_name):
 def main(input_path: Path):
     output_path = input_path.with_suffix("").with_name(input_path.stem + "_report.md")
 
-    with open(input_path, "r", encoding="utf-8") as f:
+    with open(input_path, encoding="utf-8") as f:
         entries = json.load(f)
 
     if not isinstance(entries, list):
-        raise ValueError("Il file JSON deve contenere una lista di step/entry.")
+        raise ValueError("The JSON file must contain a list of entries.")
 
     report = build_report(entries, input_path.name)
 
     with open(output_path, "w", encoding="utf-8") as f:
         f.write(report)
 
-    print(f"Report generato: {output_path}")
+    logger.info("Report saved: %s", output_path)

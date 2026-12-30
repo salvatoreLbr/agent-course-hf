@@ -18,7 +18,7 @@ class AnalyzeAudio(Tool):
 
     def forward(self, file_path: str, prompt: str) -> str:
         if use_local("audio"):
-            # All'agente serve il testo completo: la domanda la risolve lui
+            # The agent needs the full text: answering the question is its job
             return f"Transcript:\n{transcribe(file_path) or '(no speech)'}"
 
         mime_type = mimetypes.guess_type(file_path)[0] or "audio/mpeg"

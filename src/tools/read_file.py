@@ -9,8 +9,8 @@ from src.tools.text_view import view_text
 
 def resolve_attachment(file_path: str) -> Path:
     """
-    Accetta solo file della cartella degli allegati: una pagina web malevola non deve
-    poter indurre l'agente a leggere altri file, come il .env con le chiavi.
+    Only accept files in the attachments folder: a malicious web page must not be able to
+    trick the agent into reading other files, such as the .env with the keys.
     """
     folder = attachments.ATTACHMENTS_DIR.resolve()
     path = Path(file_path).resolve()
@@ -82,7 +82,7 @@ class ReadTableTool(Tool):
         rows = []
         for name, table in sheets.items():
             table.columns = [str(c).strip() for c in table.columns]
-            # Celle vuote come None; tolist() converte i numeri in tipi Python
+            # Empty cells as None; tolist() converts numbers to Python types
             table = table.astype(object).where(table.notna(), None)
             for values in table.to_numpy(dtype=object).tolist():
                 row = dict(zip(table.columns, values, strict=True))

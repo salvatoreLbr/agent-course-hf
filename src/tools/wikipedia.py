@@ -49,7 +49,7 @@ def article_to_markdown(html: str) -> str:
 
 @lru_cache(maxsize=32)
 def find_revision(title: str, date: str | None, language: str) -> tuple[int, str, str]:
-    """Restituisce (id, titolo, data) della versione in vigore alla data indicata."""
+    """Return (id, title, date) of the version in force on the given date."""
     params = {"rvstart": f"{Date.fromisoformat(date)}T23:59:59Z"} if date else {}
     data = call_api(
         language,

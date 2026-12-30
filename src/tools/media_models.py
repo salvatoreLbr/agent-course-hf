@@ -1,4 +1,4 @@
-"""Accesso ai modelli usati dai tool per immagini, audio e video: Gemini o locale."""
+"""Access to the models used by the image, audio and video tools: Gemini or local."""
 
 import base64
 import os
@@ -20,14 +20,14 @@ from src.local_model import (
 
 GEMINI_MODEL_ID = "gemini-2.5-flash"
 LOCAL_MAX_TOKENS = 8192
-# Una risposta diretta è breve: se si dilunga, il modello si sta ripetendo
+# A direct answer is short: if it drags on, the model is repeating itself
 LOCAL_MAX_TOKENS_NO_REASONING = 1500
 
 
 def use_local(tool: str) -> bool:
     """
-    Legge VIDEO_BACKEND, AUDIO_BACKEND o IMAGE_BACKEND: "local" oppure "gemini". Se
-    non è impostata usa Gemini quando c'è GOOGLE_API_KEY, altrimenti il locale.
+    Read VIDEO_BACKEND, AUDIO_BACKEND or IMAGE_BACKEND: "local" or "gemini". If not set,
+    use Gemini when GOOGLE_API_KEY is available, otherwise the local model.
     """
     name = f"{tool.upper()}_BACKEND"
     default = "gemini" if os.getenv("GOOGLE_API_KEY") else "local"
@@ -57,8 +57,8 @@ def image_content(data: bytes, mime_type: str) -> dict:
 
 def ask_local(content: list[dict], think: bool = True) -> str:
     """
-    Interroga il modello locale. Se il ragionamento consuma tutti i token e la risposta
-    resta vuota, riprova una volta senza.
+    Query the local model. If reasoning uses up all the tokens and the answer is empty,
+    retry once without it.
     """
     response = litellm.completion(
         model=LOCAL_MODEL_ID,
@@ -85,13 +85,13 @@ def ask_local(content: list[dict], think: bool = True) -> str:
 
 @lru_cache(maxsize=1)
 def load_whisper() -> WhisperModel:
-    # Al primo uso scarica il modello (circa 0,5 GB per "small")
+    # The first use downloads the model (about 0.5 GB for "small")
     name = os.getenv("WHISPER_MODEL") or "small"
     return WhisperModel(name, device="cpu", compute_type="int8")
 
 
 def transcribe(path: str | Path) -> str:
-    """Trascrive in locale un file audio o video; stringa vuota se non c'è parlato."""
+    """Transcribe an audio or video file locally; empty string if there is no speech."""
     with av.open(str(path)) as container:
         if not container.streams.audio:
             return ""

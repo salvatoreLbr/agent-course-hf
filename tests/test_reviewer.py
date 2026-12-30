@@ -1,4 +1,4 @@
-"""Test del controllore, senza modelli."""
+"""Tests of the reviewer, without models."""
 
 from types import SimpleNamespace
 
@@ -109,7 +109,7 @@ def test_unavailable_reviewer_does_not_block_the_agent():
 
 @pytest.mark.parametrize("value, enabled", [("on", True), ("off", False)])
 def test_reviewer_works_inside_the_real_agent(monkeypatch, tmp_path, value, enabled):
-    """Usa il vero ciclo di smolagents, con un modello finto."""
+    """Use the real smolagents loop, with a fake model."""
     monkeypatch.setenv("REVIEWER", value)
     monkeypatch.setattr(basic_agent, "REASONING_DIR", tmp_path)
     prompts = []

@@ -1,16 +1,19 @@
+import logging
 import os
 
 import requests
 from ddgs import DDGS
 from smolagents.tools import Tool
 
+logger = logging.getLogger(__name__)
+
 TAVILY_URL = "https://api.tavily.com/search"
-# Ogni risultato resta nel contesto del modello fino alla fine della domanda
+# Every result stays in the model's context until the question is finished
 MAX_EXTRACT_CHARS = 700
 
 
 def format_results(results: list[tuple[str, str, str]]) -> str:
-    # Alcuni motori restituiscono link relativi, inutilizzabili
+    # Some engines return relative links, which are unusable
     valid = [r for r in results if r[1].startswith("http")]
     if not valid:
         raise RuntimeError("no results with a valid link")
@@ -21,7 +24,7 @@ def format_results(results: list[tuple[str, str, str]]) -> str:
 
 def search_tavily(query: str, max_results: int) -> str:
     key = os.getenv("TAVILY_API_KEY")
-    # Senza chiave Tavily resta utilizzabile, ma con un limite di frequenza più basso
+    # Tavily also works without a key, but with a lower rate limit
     headers = (
         {"Authorization": f"Bearer {key}"}
         if key
@@ -64,7 +67,7 @@ class WebSearchTool(Tool):
             try:
                 return "## Search Results\n\n" + search(query, self.max_results)
             except Exception as e:
-                print(f"Web search with {name} failed: {e}")
+                logger.warning("Web search with %s failed: %s", name, e)
                 errors.append(f"{name}: {e}")
 
         raise RuntimeError(

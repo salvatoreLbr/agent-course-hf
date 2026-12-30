@@ -1,4 +1,4 @@
-"""Test degli allegati, senza rete né modelli."""
+"""Tests of the attachments, without network or models."""
 
 from types import SimpleNamespace
 

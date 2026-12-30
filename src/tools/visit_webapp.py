@@ -25,11 +25,11 @@ def html_to_markdown(html: str, **options) -> str:
     return re.sub(r"\n\s*\n\s*\n+", "\n\n", text)
 
 
-# Cambiare pagina o cercare una parola non deve scaricare di nuovo il documento
+# Changing page or searching for a word must not download the document again
 @lru_cache(maxsize=32)
 def fetch_page(url: str) -> str:
     host = urlparse(url).hostname or ""
-    # Wikimedia chiede ai programmi di identificarsi e limita chi non lo fa
+    # Wikimedia asks programs to identify themselves and throttles those that do not
     is_wikimedia = any(host == d or host.endswith(f".{d}") for d in WIKIMEDIA_DOMAINS)
     user_agent = USER_AGENT if is_wikimedia else BROWSER_USER_AGENT
     response = requests.get(url, headers={"User-Agent": user_agent}, timeout=20)

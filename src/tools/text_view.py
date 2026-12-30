@@ -7,7 +7,7 @@ MAX_EXCERPTS = 5
 
 
 def view_text(text: str, page: int = 1, find: str | None = None) -> str:
-    """Restituisce una pagina del testo oppure, con `find`, i brani che la contengono."""
+    """Return one page of the text or, with `find`, the passages containing that word."""
     if find:
         return find_excerpts(text, find)
 
@@ -28,7 +28,7 @@ def find_excerpts(text: str, find: str) -> str:
     if not matches:
         return f"'{find}' does not appear anywhere in the full text ({len(text)} characters)."
 
-    # Le occorrenze vicine finiscono nello stesso brano
+    # Matches close to each other end up in the same passage
     spans: list[list[int]] = []
     for position in matches:
         start = max(0, position - CONTEXT_BEFORE)

@@ -9,7 +9,7 @@ from huggingface_hub.errors import GatedRepoError
 API_URL = "https://agents-course-unit4-scoring.hf.space"
 DATASET_ID = "gaia-benchmark/GAIA"
 DATASET_FOLDER = "2023/validation"
-# Dentro una cartella esclusa da git: le condizioni di GAIA vietano di ripubblicare i file
+# In a git-ignored folder: the GAIA terms forbid republishing the files
 ATTACHMENTS_DIR = Path("reasoning_files/attachments")
 
 TOOL_BY_SUFFIX = {
@@ -20,13 +20,15 @@ TOOL_BY_SUFFIX = {
 
 
 class AttachmentError(RuntimeError):
-    """Il file non è disponibile: senza, la domanda non ha risposta."""
+    """The file is not available: the question cannot be answered without it."""
 
 
 def fetch_attachment(task_id: str, file_name: str) -> Path:
-    """Scarica l'allegato dal server del corso o, se manca, dal dataset GAIA.
-    Se il file non viene scaricato si rileva un'errore e si passa alla domanda successiva."""
-    file_name = Path(file_name).name  # il nome arriva dalla rete: niente percorsi
+    """
+    Download the attachment from the course server or, if missing, from the GAIA dataset.
+    Raises AttachmentError if neither has it, so the caller can skip the question.
+    """
+    file_name = Path(file_name).name  # the name comes from the network: drop any path
     path = ATTACHMENTS_DIR / file_name
     if path.exists():
         return path

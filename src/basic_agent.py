@@ -1,12 +1,12 @@
-from datetime import datetime
-import yaml
 import json
+import logging
 import os
-import traceback
+from datetime import datetime
 from pathlib import Path
 
+import yaml
 from dotenv import load_dotenv
-from smolagents import CodeAgent, LiteLLMModel, InferenceClientModel
+from smolagents import CodeAgent, InferenceClientModel, LiteLLMModel
 from smolagents.models import ChatMessage, MessageRole
 
 from src.attachments import describe_attachment
@@ -16,34 +16,32 @@ from src.local_model import (
     LOCAL_MODEL_ID,
     NO_REASONING,
 )
+from src.parse_log import main
 from src.reviewer import Reviewer, reviewer_enabled
 from src.tools.audio_analysis import AnalyzeAudio
 from src.tools.final_answer import FinalAnswerTool
 from src.tools.image_analysis import AnalyzeImage
-from src.tools.web_search import WebSearchTool
 from src.tools.read_file import ReadFileTool, ReadTableTool
 from src.tools.video_analysis import AnalyzeVideo
 from src.tools.visit_webapp import VisitWebpageTool
+from src.tools.web_search import WebSearchTool
 from src.tools.wikipedia import WikipediaPageTool, WikipediaSearchTool
-from src.parse_log import main
 
-import litellm
-
-litellm._turn_on_debug()
-
-# Non sovrascrive le variabili già presenti nell'ambiente
+# Does not override variables already set in the environment
 load_dotenv()
+
+logger = logging.getLogger(__name__)
 
 REASONING_DIR = Path("reasoning_files")
 
 MAX_STEPS = 12
 PLANNING_INTERVAL = 4
-# Il default di smolagents (30s) interromperebbe l'analisi locale dei video
+# The smolagents default (30s) would interrupt local video analysis
 CODE_TIMEOUT_SECONDS = 600
-PLAN_STOP = "<end_plan>"  # smolagents la usa solo quando chiede un piano
+PLAN_STOP = "<end_plan>"  # smolagents only uses it when asking for a plan
 FALLBACK_ERROR = "Error in generating final LLM output"
 
-# GAIA valuta con exact match: conta anche il formato della risposta
+# GAIA grades by exact match: the format of the answer matters too
 ANSWER_INSTRUCTIONS = """Your final answer is graded by exact match, so its format matters. Rules for the value passed to `final_answer`:
 - Pass ONLY the answer, as a string: no explanation, no full sentence, no prefix such as "FINAL ANSWER:", no markdown.
 - If a number is asked for, write it in digits, without thousands separators and without units or symbols ($, %), unless the question asks for them.
@@ -66,19 +64,21 @@ Rules for the survey and the plan:
 
 
 def truncate_at_stop(text: str, stop_sequences: list[str] | None) -> str:
-    """Taglia il testo alla prima stop sequence, esclusa."""
+    """Cut the text at the first stop sequence, excluded."""
     positions = [text.find(stop) for stop in stop_sequences or []]
     return text[: min((p for p in positions if p >= 0), default=len(text))]
 
 
 class LocalReasoningModel(LiteLLMModel):
-    """LM Studio applica le stop sequence anche al ragionamento: se il modello cita
-    "</code>" mentre pensa, la risposta resta vuota. Le applichiamo quindi qui, solo
-    al testo della risposta."""
+    """
+    LM Studio applies stop sequences to the reasoning too: if the model mentions
+    "</code>" while thinking, the answer is empty. So they are applied here instead,
+    to the text of the answer only.
+    """
 
     def generate(self, messages, stop_sequences=None, **kwargs):
         if stop_sequences and PLAN_STOP in stop_sequences:
-            # Ragionare su un piano costa minuti e non lo migliora in modo utile
+            # Reasoning about a plan costs minutes without a useful improvement
             kwargs["extra_body"] = NO_REASONING
         message = super().generate(messages, stop_sequences=None, **kwargs)
         if isinstance(message.content, str):
@@ -87,31 +87,27 @@ class LocalReasoningModel(LiteLLMModel):
 
 
 def use_cloud_model() -> bool:
-    """Legge AGENT_BACKEND: "local" (LM Studio, default) oppure "hf"."""
+    """Read AGENT_BACKEND: "local" (LM Studio, default) or "hf"."""
     backend = os.getenv("AGENT_BACKEND", "local").strip().lower()
     if backend not in ("local", "hf"):
         raise ValueError(f"AGENT_BACKEND must be 'local' or 'hf', got {backend!r}")
     return backend == "hf"
 
 
-# --- Basic Agent Definition ---
 class BasicAgent:
     def __init__(self, cloud_model: bool | None = None):
         if cloud_model is None:
             cloud_model = use_cloud_model()
-        print("BasicAgent initialized.")
-        #: Get prompt llm model
-        with open("prompts.yaml", "r") as stream:
+        with open("prompts.yaml", encoding="utf-8") as stream:
             prompt_templates = yaml.safe_load(stream)
-            # A step esauriti smolagents usa questo prompt, senza il system prompt
-            prompt_templates["final_answer"]["post_messages"] += (
-                "\n\n" + ANSWER_INSTRUCTIONS
-            )
-            # Nemmeno i prompt dei piani contengono il system prompt
-            for name in ("initial_plan", "update_plan_post_messages"):
-                prompt_templates["planning"][name] += PLANNING_RULES
-            final_answer = FinalAnswerTool()
-        #: Set model in cloud or local
+        # When steps run out, smolagents uses this prompt without the system prompt
+        prompt_templates["final_answer"]["post_messages"] += (
+            "\n\n" + ANSWER_INSTRUCTIONS
+        )
+        # The planning prompts do not include the system prompt either
+        for name in ("initial_plan", "update_plan_post_messages"):
+            prompt_templates["planning"][name] += PLANNING_RULES
+
         if cloud_model:
             model = InferenceClientModel(
                 max_tokens=2096,
@@ -128,9 +124,8 @@ class BasicAgent:
                 temperature=0.6,
             )
         self.model = model
-        #: Il controllore usa lo stesso modello, ma senza la cronologia dell'agente
+        # The reviewer uses the same model, but without the agent's history
         self.reviewer = Reviewer(self._ask_model) if reviewer_enabled() else None
-        #: Set CodeAgent
         self.agent = CodeAgent(
             model=model,
             tools=[
@@ -143,8 +138,8 @@ class BasicAgent:
                 AnalyzeImage(),
                 ReadFileTool(),
                 ReadTableTool(),
-                final_answer,
-            ],  ## add your tools here (don't remove final answer)
+                FinalAnswerTool(),
+            ],
             max_steps=MAX_STEPS,
             verbosity_level=2,
             planning_interval=PLANNING_INTERVAL,
@@ -168,7 +163,7 @@ class BasicAgent:
         return message.content or ""
 
     def __call__(self, question: str, file_path: Path | None = None) -> str:
-        print(f"Agent received question (first 50 chars): {question[:50]}...")
+        logger.info("Question received: %.50s...", question)
         if file_path:
             question = f"{question}\n\n{describe_attachment(file_path)}"
         try:
@@ -176,30 +171,30 @@ class BasicAgent:
                 self.reviewer.review_question(question) if self.reviewer else question
             )
             result = self.agent.run(task)
-            # smolagents restituisce questo errore come se fosse una risposta
+            # smolagents returns this error as if it were an answer
             if result is None or FALLBACK_ERROR in str(result):
                 raise RuntimeError(f"Agent produced no answer: {result}")
         except Exception:
-            # L'errore viene propagato: chi chiama non deve scambiarlo per una risposta
-            traceback.print_exc()
+            # The error is propagated: the caller must not mistake it for an answer
+            logger.exception("The agent failed")
             raise
         finally:
             self._save_reasoning()
-        # L'API di valutazione accetta solo str/int/float
+        # The scoring API only accepts str/int/float
         answer = str(result).strip()
-        print(f"Agent returning answer: {answer}")
+        logger.info("Answer: %s", answer)
         return answer
 
     def _save_reasoning(self) -> None:
-        """Salva log e report. Un errore qui non deve far perdere la risposta."""
+        """Save log and report. An error here must not lose the answer."""
         try:
             REASONING_DIR.mkdir(parents=True, exist_ok=True)
             timestamp = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
             log_path = REASONING_DIR / f"reasoning_{timestamp}.json"
-            # La memoria contiene tutta la cronologia del dialogo (inclusi i pensieri)
+            # The memory holds the whole dialogue, thoughts included
             history = [step.dict() for step in self.agent.memory.steps]
             with open(log_path, "w", encoding="utf-8") as f:
                 json.dump(history, f, indent=4, default=str)
             main(log_path)
-        except Exception as e:
-            print(f"Impossibile salvare il log del ragionamento: {e!r}")
+        except Exception:
+            logger.exception("Could not save the reasoning log")

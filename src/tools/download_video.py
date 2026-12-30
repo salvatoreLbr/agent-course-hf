@@ -11,9 +11,9 @@ def extract_frames(
     max_width: int | None = None,
 ) -> list[tuple[float, bytes]]:
     """
-    Estrae un fotogramma ogni `seconds_to_frame` fotogrammi (90 = 3 secondi a 30fps),
-    come coppie (secondo, JPEG). Con `max_frames` allarga l'intervallo quanto serve a
-    coprire tutto il video.
+    Extract one frame every `seconds_to_frame` frames (90 = 3 seconds at 30fps), as
+    (second, JPEG) pairs. With `max_frames`, the interval grows as needed to cover the
+    whole video.
     """
     cap = cv2.VideoCapture(str(video_path))
     try:
@@ -52,16 +52,16 @@ def download_video(
     url: str, out_dir: str | Path, with_audio: bool = False
 ) -> tuple[Path, Path]:
     """
-    Scarica il video in `out_dir` e restituisce (file video, file con l'audio). Le due
-    tracce restano separate, perché unirle richiederebbe ffmpeg. Senza una traccia
-    audio a parte, il secondo percorso è quello del video.
+    Download the video to `out_dir` and return (video file, file with the audio). The two
+    tracks stay separate, because merging them would require ffmpeg. Without a separate
+    audio track, the second path is the video itself.
     """
     video = (
         "bv*[vcodec^=avc1][ext=mp4][height<=720]/b*[vcodec^=avc1][ext=mp4]"
         "/bv*[height<=720]/b"
     )
     ydl_opts = {
-        # La virgola scarica entrambi i formati, senza unirli
+        # The comma downloads both formats without merging them
         "format": f"({video}),ba[ext=m4a]" if with_audio else video,
         "outtmpl": str(Path(out_dir) / "%(format_id)s.%(ext)s"),
         "quiet": True,
@@ -69,7 +69,7 @@ def download_video(
         "noplaylist": True,
         "retries": 3,
         "fragment_retries": 3,
-        # YouTube richiede un runtime JavaScript; yt-dlp di default usa solo deno
+        # YouTube requires a JavaScript runtime; by default yt-dlp only uses deno
         "js_runtimes": {"deno": {}, "node": {}},
     }
     with yt_dlp.YoutubeDL(ydl_opts) as ydl:

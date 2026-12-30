@@ -1,5 +1,6 @@
 .DS_Store
 reasoning_files/
+temp/
 .vscode/
 *.ods
 report_agent-course-hf.json

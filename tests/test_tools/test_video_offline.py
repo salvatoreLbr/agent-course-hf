@@ -1,4 +1,4 @@
-"""Test dei tool per video, audio e immagini, senza rete né modelli."""
+"""Tests of the video, audio and image tools, without network or models."""
 
 from types import SimpleNamespace
 
@@ -26,7 +26,7 @@ def test_frame_sampling(video):
     assert len(frames) == 7
     image = cv2.imdecode(np.frombuffer(frames[-1][1], np.uint8), cv2.IMREAD_COLOR)
     assert image.shape == (180, 320, 3)
-    assert image.mean() > 200  # l'ultimo fotogramma viene dalla fine del video
+    assert image.mean() > 200  # the last frame comes from the end of the video
 
 
 def test_video_without_audio_track_has_empty_transcript(video):
@@ -51,7 +51,7 @@ def test_unknown_backend_is_rejected(monkeypatch):
 
 
 def reply_with(monkeypatch, *answers):
-    """Modello locale finto: restituisce le risposte in ordine e registra le opzioni."""
+    """Fake local model: returns the answers in order and records the options."""
     options = []
 
     def completion(**kwargs):

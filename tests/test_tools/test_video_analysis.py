@@ -1,16 +1,12 @@
+import pytest
+
 from src.tools.video_analysis import AnalyzeVideo
 
 
+@pytest.mark.integration
 def test_analyze_video():
-    analyze_video = AnalyzeVideo()
-    max_species_count = analyze_video.forward(
+    answer = AnalyzeVideo().forward(
         url="https://www.youtube.com/watch?v=L1vXCYZAYYM",
-        prompt="Identify and count the number of different bird species visible on camera simultaneously. Return the highest count observed.",
+        prompt="Which kind of animal is the subject of this video? Reply with one word.",
     )
-    print(
-        f"The highest number of bird species on camera simultaneously is: {max_species_count}"
-    )
-
-
-if __name__ == "__main__":
-    test_analyze_video()
+    assert "bird" in answer.lower() or "penguin" in answer.lower()

@@ -12,7 +12,7 @@ MAX_IMAGE_SIDE = 1536
 
 
 def to_png(data: bytes) -> bytes:
-    """Converte in PNG, così il tipo dichiarato è giusto per qualsiasi formato."""
+    """Convert to PNG, so the declared type is right whatever the input format."""
     image = cv2.imdecode(np.frombuffer(data, np.uint8), cv2.IMREAD_COLOR)
     if image is None:
         raise ValueError("The file is not a readable image")
@@ -39,7 +39,6 @@ class AnalyzeImage(Tool):
     output_type = "string"
 
     def forward(self, image_path: str, prompt: str) -> str:
-        # Caricamento dati (da URL o file locale)
         if image_path.startswith("http"):
             response = requests.get(image_path, timeout=30)
             response.raise_for_status()
@@ -50,7 +49,7 @@ class AnalyzeImage(Tool):
         image = to_png(data)
         if use_local("image"):
             question = {"type": "text", "text": prompt}
-            # Sulle immagini il ragionamento può durare minuti e finire senza risposta
+            # On images, reasoning can take minutes and end without an answer
             return ask_local([image_content(image, "image/png"), question], think=False)
         return ask_gemini(
             [types.Part.from_bytes(mime_type="image/png", data=image)], prompt
